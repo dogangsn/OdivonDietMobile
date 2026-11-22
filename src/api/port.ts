@@ -14,6 +14,9 @@ import type {
   NewMeasurementInput,
   NewTaskInput,
   PortalInviteResult,
+  StaffInviteResult,
+  StaffMember,
+  StaffRoleKey,
   RequestStatus,
   Task,
 } from './types';
@@ -41,5 +44,9 @@ export interface DietApi {
   updateRequest(id: string, input: { status?: RequestStatus; response?: string }): Promise<MemberRequest>;
   invitePortal(clientId: string): Promise<PortalInviteResult>;
   disablePortal(clientId: string): Promise<{ clientId: string; portal: ClientPortal }>;
+  staff(): Promise<StaffMember[]>;
+  inviteStaff(input: { email: string; displayName: string; role: StaffRoleKey }): Promise<StaffInviteResult>;
+  resendStaffInvite(uid: string): Promise<StaffInviteResult>;
+  updateStaff(uid: string, input: { role?: StaffRoleKey; status?: 'active' | 'inactive' }): Promise<StaffMember>;
   registerDevice(token: string, platform: 'ios' | 'android' | 'web'): Promise<unknown>;
 }

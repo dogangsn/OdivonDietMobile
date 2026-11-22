@@ -43,6 +43,17 @@ export default function Profile() {
           <Pill label="Yönetici" tone="primary" />
         </Card>
       ) : null}
+      {me.data?.role === 'owner' ? (
+        <Card onPress={() => router.push('/staff')} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }} accessibilityLabel="Ekip ve personel">
+          <IconTile name="people-outline" tone="info" />
+          <View style={{ flex: 1 }}>
+            <Text variant="bodyStrong">Ekip ve personel</Text>
+            <Text variant="caption" tone="muted">
+              Personel ekle, rol ve erişimi yönet
+            </Text>
+          </View>
+        </Card>
+      ) : null}
 
       <SectionHeader title="Görünüm" />
       <Segmented<ThemePreference>

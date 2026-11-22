@@ -74,6 +74,10 @@ export function createHttpApi(token: TokenProvider): DietApi {
     updateRequest: (id, input) => patch(`/diet/requests/${id}`, input),
     invitePortal: (clientId) => post(`/diet/clients/${clientId}/portal/invite`),
     disablePortal: (clientId) => post(`/diet/clients/${clientId}/portal/disable`),
+    staff: () => get('/diet/staff'),
+    inviteStaff: (input) => post('/diet/staff', input),
+    resendStaffInvite: (uid) => post(`/diet/staff/${uid}/invite`),
+    updateStaff: (uid, input) => patch(`/diet/staff/${uid}`, input),
     registerDevice: (token, platform) => post('/diet/devices', { token, platform }),
   };
 }

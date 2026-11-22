@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApi } from '@/auth/session';
-import type { NewClientInput, NewConsultationInput, NewMeasurementInput, NewTaskInput, RequestStatus } from '@/api/types';
+import type { NewClientInput, NewConsultationInput, NewMeasurementInput, NewTaskInput, RequestStatus, StaffRoleKey } from '@/api/types';
 
 export const keys = {
   me: ['me'] as const,
@@ -137,4 +137,29 @@ export const useDisablePortal = (clientId: string) => {
   const api = useApi();
   const invalidate = useInvalidate();
   return useMutation({ mutationFn: () => api.disablePortal(clientId), onSuccess: () => invalidate('client', 'clients') });
+};
+
+export const useStaff = () => {
+  const api = useApi();
+  return useQuery({ queryKey: ['staff'], queryFn: () => api.staff() });
+};
+export const useInviteStaff = () => {
+  const api = useApi();
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (input: { email: string; displayName: string; role: StaffRoleKey }) => api.inviteStaff(input),
+    onSuccess: () => invalidate('staff', 'admin'),
+  });
+};
+export const useResendStaffInvite = () => {
+  const api = useApi();
+  return useMutation({ mutationFn: (uid: string) => api.resendStaffInvite(uid) });
+};
+export const useUpdateStaff = () => {
+  const api = useApi();
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: ({ uid, ...input }: { uid: string; role?: StaffRoleKey; status?: 'active' | 'inactive' }) => api.updateStaff(uid, input),
+    onSuccess: () => invalidate('staff', 'admin'),
+  });
 };

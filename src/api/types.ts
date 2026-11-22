@@ -230,3 +230,23 @@ export interface NewTaskInput {
   description?: string;
   dueDate?: string;
 }
+
+export type StaffRoleKey = 'diet-dietitian' | 'diet-assistant' | 'diet-reception';
+
+export interface StaffMember {
+  uid: string;
+  displayName: string;
+  email: string;
+  isOwner: boolean;
+  roleKey: StaffRoleKey | null;
+  roleLabel: string;
+  status: 'active' | 'inactive';
+  isMe: boolean;
+  createdAt: string;
+}
+
+export interface StaffInviteResult {
+  staff: StaffMember;
+  emailSent: boolean;
+  setPasswordLink: string;
+}

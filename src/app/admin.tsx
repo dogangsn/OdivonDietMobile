@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAdminSummary } from '@/features/queries';
@@ -60,7 +61,7 @@ export default function Admin() {
         </View>
       </Card>
 
-      <SectionHeader title="Ekip yükü" />
+      <SectionHeader title="Ekip yükü" action="Ekibi yönet" onAction={() => router.push('/staff')} />
       <Card style={{ gap: 16 }}>
         {data.staff.map((s) => (
           <View key={s.uid} style={{ gap: 8 }}>

@@ -8,6 +8,8 @@ import type {
   MemberRequest,
   Message,
   Plan,
+  StaffMember,
+  StaffRoleKey,
   Task,
 } from './types';
 
@@ -15,6 +17,11 @@ import type {
 const DAY = 86_400_000;
 const STAFF_ID = 'demo-owner';
 const STAFF_NAME = 'Dyt. Deniz Arslan';
+const STAFF_ROLE_LABELS: Record<StaffRoleKey, string> = {
+  'diet-dietitian': 'Uzman Diyetisyen',
+  'diet-assistant': 'Asistan / Stajyer Diyetisyen',
+  'diet-reception': 'Ön Büro / Klinik Sekreteri',
+};
 
 let seq = 1000;
 const id = (prefix: string) => `${prefix}-${++seq}`;
@@ -42,6 +49,7 @@ interface Db {
   messages: Message[];
   tasks: Task[];
   requests: MemberRequest[];
+  staff: StaffMember[];
 }
 
 function seed(): Db {
@@ -216,7 +224,12 @@ function seed(): Db {
     { clientId: 'c5', type: 'plan_change' as const, subject: 'Akşam öğününü değiştirmek', detail: 'İş çıkışı geç saatte yiyebiliyorum, akşamı 20:30’a alabilir miyiz?', preferredDate: null, preferredTime: null },
   ].map((r) => ({ id: id('r'), status: 'open' as const, response: '', ...base, ...r }));
 
-  return { clients, measurements, plans, consultations, conversations, messages, tasks, requests };
+  const staff: StaffMember[] = [
+    { uid: STAFF_ID, displayName: STAFF_NAME, email: 'deniz@odivon.com', isOwner: true, roleKey: null, roleLabel: 'Klinik Yöneticisi', status: 'active', isMe: true, createdAt: now },
+    { uid: 'demo-dyt2', displayName: 'Dyt. Selin Koç', email: 'selin@odivon.com', isOwner: false, roleKey: 'diet-dietitian', roleLabel: STAFF_ROLE_LABELS['diet-dietitian'], status: 'active', isMe: false, createdAt: now },
+  ];
+
+  return { clients, measurements, plans, consultations, conversations, messages, tasks, requests, staff };
 }
 
 export function createDemoApi(): DietApi {
@@ -441,6 +454,24 @@ export function createDemoApi(): DietApi {
       if (!client?.portal) return Promise.reject(new Error('Bu danışanın portal hesabı yok.'));
       client.portal = { ...client.portal, status: 'disabled', disabledAt: iso(new Date()) };
       return wait({ clientId: cid, portal: client.portal });
+    },
+    staff: () => wait(db.staff),
+    inviteStaff: (input) => {
+      const member = { uid: id('st'), displayName: input.displayName, email: input.email, isOwner: false, roleKey: input.role, roleLabel: STAFF_ROLE_LABELS[input.role], status: 'active' as const, isMe: false, createdAt: iso(new Date()) };
+      db.staff.push(member);
+      return wait({ staff: member, emailSent: true, setPasswordLink: 'https://odivon-diet.dogangns-98.workers.dev/login' });
+    },
+    resendStaffInvite: (uid) => {
+      const member = db.staff.find((s) => s.uid === uid);
+      if (!member) return Promise.reject(new Error('Personel bulunamadı.'));
+      return wait({ staff: member, emailSent: true, setPasswordLink: 'https://odivon-diet.dogangns-98.workers.dev/login' });
+    },
+    updateStaff: (uid, input) => {
+      const member = db.staff.find((s) => s.uid === uid);
+      if (!member) return Promise.reject(new Error('Personel bulunamadı.'));
+      if (input.role) Object.assign(member, { roleKey: input.role, roleLabel: STAFF_ROLE_LABELS[input.role] });
+      if (input.status) member.status = input.status;
+      return wait(member);
     },
     registerDevice: () => wait({ ok: true }),
   };
