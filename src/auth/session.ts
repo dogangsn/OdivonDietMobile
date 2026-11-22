@@ -71,8 +71,18 @@ export const useSession = create<SessionState>((set) => ({
     const tokens = await signInWithPassword(email, password);
     const api = liveApi(tokens);
     // Make sure MainAPI accepts this account (tenant, diet module, verified e-mail) before entering the app.
+    let me;
     try {
-      await api.me();
+      me = await api.me();
+    } catch (e) {
+      throw new Error(describeApiError(e));
+    }
+    if (me.accountType === 'diet_member' || me.accountType === 'gym_member') {
+      throw new Error(
+        'Bu uygulama diyetisyen ve klinik personeli içindir. Danışan iseniz size gönderilen davetteki danışan portalından giriş yapın.',
+      );
+    }
+    try {
       await api.dashboard();
     } catch (e) {
       throw new Error(describeApiError(e));

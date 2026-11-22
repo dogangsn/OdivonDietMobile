@@ -38,6 +38,24 @@ export interface Client extends Base {
   waterTargetL: number | null;
   clinicalNotes?: string;
   goalProgressPct: number | null;
+  /** Client portal account (set once the client is invited). */
+  portal?: ClientPortal | null;
+}
+
+export interface ClientPortal {
+  status: 'invited' | 'active' | 'disabled';
+  uid: string;
+  email: string;
+  invitedAt: string;
+  activatedAt: string | null;
+  disabledAt: string | null;
+}
+
+export interface PortalInviteResult {
+  clientId: string;
+  portal: ClientPortal;
+  emailSent: boolean;
+  setPasswordLink: string;
 }
 
 export interface Measurement extends Base {
@@ -174,6 +192,7 @@ export interface Me {
   displayName: string | null;
   role: 'owner' | 'admin' | 'user';
   permissions: Record<string, string[]>;
+  accountType?: 'staff' | 'diet_member' | 'gym_member' | null;
   tenant: { id: string; name: string; membershipStatus: string; trialEndsAt: string | null; subscriptionEndsAt?: string | null };
 }
 

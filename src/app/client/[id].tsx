@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Linking, View } from 'react-native';
+import { PortalCard } from '@/features/PortalCard';
 import { useClientOverview } from '@/features/queries';
 import { bmi, bmiLabel, CHANNEL, dayMonth, kg, PROGRAM_LABELS, time } from '@/lib/format';
 import { useAppTheme } from '@/theme/theme';
@@ -227,6 +228,9 @@ export default function ClientDetail() {
           </Card>
         </>
       ) : null}
+
+      <SectionHeader title="Portal erişimi" />
+      <PortalCard client={c} />
 
       <SectionHeader title="İletişim" />
       <Card style={{ paddingVertical: 6 }}>

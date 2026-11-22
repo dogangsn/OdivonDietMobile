@@ -127,3 +127,14 @@ export const useUpdateRequest = () => {
     onSuccess: () => invalidate('requests', 'dashboard', 'messages'),
   });
 };
+
+export const useInvitePortal = (clientId: string) => {
+  const api = useApi();
+  const invalidate = useInvalidate();
+  return useMutation({ mutationFn: () => api.invitePortal(clientId), onSuccess: () => invalidate('client', 'clients') });
+};
+export const useDisablePortal = (clientId: string) => {
+  const api = useApi();
+  const invalidate = useInvalidate();
+  return useMutation({ mutationFn: () => api.disablePortal(clientId), onSuccess: () => invalidate('client', 'clients') });
+};

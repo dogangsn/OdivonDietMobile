@@ -1,6 +1,7 @@
 import type {
   AdminSummary,
   Client,
+  ClientPortal,
   ClientOverview,
   Consultation,
   Conversation,
@@ -12,6 +13,7 @@ import type {
   NewConsultationInput,
   NewMeasurementInput,
   NewTaskInput,
+  PortalInviteResult,
   RequestStatus,
   Task,
 } from './types';
@@ -37,5 +39,7 @@ export interface DietApi {
   updateTask(id: string, input: { status: 'open' | 'done' }): Promise<Task>;
   requests(params?: { status?: RequestStatus }): Promise<MemberRequest[]>;
   updateRequest(id: string, input: { status?: RequestStatus; response?: string }): Promise<MemberRequest>;
+  invitePortal(clientId: string): Promise<PortalInviteResult>;
+  disablePortal(clientId: string): Promise<{ clientId: string; portal: ClientPortal }>;
   registerDevice(token: string, platform: 'ios' | 'android' | 'web'): Promise<unknown>;
 }

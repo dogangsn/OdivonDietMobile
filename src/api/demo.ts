@@ -428,6 +428,20 @@ export function createDemoApi(): DietApi {
       Object.assign(r, input);
       return wait(r, 80);
     },
+    invitePortal: (cid) => {
+      const client = db.clients.find((c) => c.id === cid);
+      if (!client) return Promise.reject(new Error('Danışan bulunamadı.'));
+      if (!client.email) return Promise.reject(new Error('Portal daveti için danışanın e-posta adresi gerekli.'));
+      const now = iso(new Date());
+      client.portal = { status: 'invited', uid: `member-${cid}`, email: client.email, invitedAt: now, activatedAt: null, disabledAt: null };
+      return wait({ clientId: cid, portal: client.portal, emailSent: true, setPasswordLink: 'https://odivon-diet.dogangns-98.workers.dev/portal/login' });
+    },
+    disablePortal: (cid) => {
+      const client = db.clients.find((c) => c.id === cid);
+      if (!client?.portal) return Promise.reject(new Error('Bu danışanın portal hesabı yok.'));
+      client.portal = { ...client.portal, status: 'disabled', disabledAt: iso(new Date()) };
+      return wait({ clientId: cid, portal: client.portal });
+    },
     registerDevice: () => wait({ ok: true }),
   };
 }
