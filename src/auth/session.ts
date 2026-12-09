@@ -3,20 +3,25 @@ import { Platform } from 'react-native';
 import { create } from 'zustand';
 import { createDemoApi } from '@/api/demo';
 import { ApiError, createHttpApi } from '@/api/http';
+import { createMemberApi, type MemberApi } from '@/api/member';
 import type { DietApi } from '@/api/port';
 import { refreshIdToken, signInWithPassword, type FirebaseTokens } from './firebase';
 
 const KEY = 'odivon.session';
 
+type Mode = 'demo' | 'live' | 'member';
+
 interface StoredSession {
-  mode: 'demo' | 'live';
+  mode: Mode;
   tokens?: FirebaseTokens;
 }
 
 interface SessionState {
   ready: boolean;
-  mode: 'demo' | 'live' | null;
+  mode: Mode | null;
   api: DietApi | null;
+  /** Client (danışan) account: only `/diet/portal/*`. */
+  memberApi: MemberApi | null;
   hydrate: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   startDemo: () => Promise<void>;
@@ -46,25 +51,32 @@ async function load(): Promise<StoredSession | null> {
   }
 }
 
-function liveApi(initial: FirebaseTokens): DietApi {
+function tokenProvider(initial: FirebaseTokens, mode: Mode): () => Promise<string> {
   let tokens = initial;
-  return createHttpApi(async () => {
+  return async () => {
     if (Date.now() > tokens.expiresAt - 60_000) {
       tokens = await refreshIdToken(tokens.refreshToken);
-      await save({ mode: 'live', tokens });
+      await save({ mode, tokens });
     }
     return tokens.idToken;
-  });
+  };
+}
+
+function liveApi(initial: FirebaseTokens): DietApi {
+  return createHttpApi(tokenProvider(initial, 'live'));
 }
 
 export const useSession = create<SessionState>((set) => ({
   ready: false,
   mode: null,
   api: null,
+  memberApi: null,
   hydrate: async () => {
     const stored = await load();
     if (stored?.mode === 'demo') set({ ready: true, mode: 'demo', api: createDemoApi() });
     else if (stored?.mode === 'live' && stored.tokens) set({ ready: true, mode: 'live', api: liveApi(stored.tokens) });
+    else if (stored?.mode === 'member' && stored.tokens)
+      set({ ready: true, mode: 'member', memberApi: createMemberApi(tokenProvider(stored.tokens, 'member')) });
     else set({ ready: true });
   },
   signIn: async (email, password) => {
@@ -77,10 +89,20 @@ export const useSession = create<SessionState>((set) => ({
     } catch (e) {
       throw new Error(describeApiError(e));
     }
-    if (me.accountType === 'diet_member' || me.accountType === 'gym_member') {
-      throw new Error(
-        'Bu uygulama diyetisyen ve klinik personeli içindir. Danışan iseniz size gönderilen davetteki danışan portalından giriş yapın.',
-      );
+    if (me.accountType === 'diet_member') {
+      // Danışan: the app switches to the client screens (plan, öğün günlüğü, mesajlar).
+      const memberApi = createMemberApi(tokenProvider(tokens, 'member'));
+      try {
+        await memberApi.me();
+      } catch (e) {
+        throw new Error(describeApiError(e));
+      }
+      await save({ mode: 'member', tokens });
+      set({ mode: 'member', memberApi, api: null });
+      return;
+    }
+    if (me.accountType === 'gym_member') {
+      throw new Error('Bu hesap bir spor salonu üyeliğine ait. OdivonDiet danışan hesabınızla giriş yapın.');
     }
     try {
       await api.dashboard();
@@ -88,7 +110,7 @@ export const useSession = create<SessionState>((set) => ({
       throw new Error(describeApiError(e));
     }
     await save({ mode: 'live', tokens });
-    set({ mode: 'live', api });
+    set({ mode: 'live', api, memberApi: null });
   },
   startDemo: async () => {
     await save({ mode: 'demo' });
@@ -96,7 +118,7 @@ export const useSession = create<SessionState>((set) => ({
   },
   signOut: async () => {
     await save(null);
-    set({ mode: null, api: null });
+    set({ mode: null, api: null, memberApi: null });
   },
 }));
 
@@ -104,6 +126,15 @@ export const useSession = create<SessionState>((set) => ({
 const signedOutApi = new Proxy({} as DietApi, {
   get: () => () => Promise.reject(new Error('Oturum kapalı')),
 });
+
+const signedOutMemberApi = new Proxy({} as MemberApi, {
+  get: () => () => Promise.reject(new Error('Oturum kapalı')),
+});
+
+export function useMemberApi(): MemberApi {
+  const api = useSession((s) => s.memberApi);
+  return api ?? signedOutMemberApi;
+}
 
 export function useApi(): DietApi {
   const api = useSession((s) => s.api);
@@ -120,6 +151,7 @@ const API_MESSAGES: Record<string, string> = {
   INVALID_TOKEN: 'Oturum doğrulanamadı (Firebase projesi uyuşmuyor olabilir).',
   AUTH_REQUIRED: 'Oturum doğrulanamadı.',
   CLIENT_UPGRADE_REQUIRED: 'Uygulamanın yeni sürümünü yükleyin.',
+  DIET_PORTAL_FORBIDDEN: 'Danışan erişiminiz kapalı. Diyetisyeninizle iletişime geçin.',
 };
 
 function describeApiError(e: unknown): string {

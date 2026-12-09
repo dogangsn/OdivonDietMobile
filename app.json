@@ -11,7 +11,7 @@
       "supportsTablet": false,
       "bundleIdentifier": "com.odivon.diet",
       "infoPlist": {
-        "NSFaceIDUsageDescription": "OdivonDiet, dan\u0131\u015fan verilerinizi korumak i\u00e7in Face ID kullan\u0131r."
+        "NSFaceIDUsageDescription": "OdivonDiet, danışan verilerinizi korumak için Face ID kullanır."
       }
     },
     "android": {
@@ -49,6 +49,14 @@
         "expo-notifications",
         {
           "color": "#6D4AFF"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Öğün fotoğraflarınızı diyetisyeninize göndermek için galerinize erişim gerekir.",
+          "cameraPermission": "Öğün fotoğrafı çekmek için kamera erişimi gerekir.",
+          "microphonePermission": false
         }
       ]
     ],

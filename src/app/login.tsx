@@ -43,7 +43,7 @@ export default function Login() {
     setBusy('login');
     try {
       await signIn(email, password);
-      router.replace('/(tabs)');
+      router.replace(useSession.getState().mode === 'member' ? '/member' : '/(tabs)');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Giriş yapılamadı.');
     } finally {
@@ -69,7 +69,7 @@ export default function Login() {
                 OdivonDiet
               </Text>
               <Text variant="caption" color="rgba(255,255,255,0.75)">
-                Diyetisyen & klinik uygulaması
+                Diyetisyen, klinik ve danışan uygulaması
               </Text>
             </View>
           </View>
@@ -94,7 +94,7 @@ export default function Login() {
           <Card style={{ gap: 14, padding: 22 }}>
             <View style={{ gap: 4 }}>
               <Text variant="title">Tekrar hoş geldiniz</Text>
-              <Text tone="muted">Web paneldeki hesabınızla giriş yapın.</Text>
+              <Text tone="muted">Diyetisyenseniz web paneldeki hesabınızla, danışansanız diyetisyeninizin davet e-postasında belirlediğiniz şifreyle giriş yapın.</Text>
             </View>
             <Input
               label="E-posta"
