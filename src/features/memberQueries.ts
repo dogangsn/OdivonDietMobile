@@ -48,6 +48,17 @@ export const useConsentForm = () => {
   const api = useMemberApi();
   return useQuery({ queryKey: memberKeys.consent, queryFn: () => api.consentForm().catch(() => null) });
 };
+export const useSignConsent = () => {
+  const api = useMemberApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { fullName: string; signature: string; formVersion: string }) => api.signConsent({ ...input, accepted: true }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: memberKeys.consent });
+      qc.invalidateQueries({ queryKey: memberKeys.messages });
+    },
+  });
+};
 export const useLoyalty = () => {
   const api = useMemberApi();
   return useQuery({ queryKey: memberKeys.loyalty, queryFn: () => api.loyalty().catch(() => null) });

@@ -159,15 +159,15 @@ export default function MemberToday() {
       </LinearGradient>
 
       {consent.data && !consent.data.signed ? (
-        <Card onPress={() => Linking.openURL(`${WEB_URL}/portal`)} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }} accessibilityLabel="Onam formunu imzala">
+        <Card onPress={() => router.push('/consent')} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }} accessibilityLabel="Onam formunu imzala">
           <IconTile name="create-outline" tone="warning" />
           <View style={{ flex: 1 }}>
             <Text variant="bodyStrong">Onam formunu imzalayın</Text>
             <Text variant="caption" tone="muted">
-              {consent.data.title} · danışan portalında imzalanır
+              {consent.data.title} · telefonunuzdan imzalayabilirsiniz
             </Text>
           </View>
-          <Icon name="open-outline" size={18} color={colors.textSubtle} />
+          <Icon name="chevron-forward" size={18} color={colors.textSubtle} />
         </Card>
       ) : null}
 

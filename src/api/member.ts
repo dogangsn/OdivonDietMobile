@@ -59,6 +59,7 @@ export interface LoyaltyInfo {
 
 export interface ConsentFormInfo {
   title: string;
+  text: string;
   version: string;
   signed: { signedAt: string; formVersion: string } | null;
 }
@@ -80,6 +81,7 @@ export interface MemberApi {
   pendingSurvey(): Promise<{ consultationId: string; at: string } | null>;
   submitSurvey(input: { score: number; comment?: string; consultationId?: string }): Promise<{ googleReviewUrl: string | null }>;
   consentForm(): Promise<ConsentFormInfo>;
+  signConsent(input: { fullName: string; signature: string; formVersion: string; accepted: true }): Promise<{ signedAt: string; formVersion: string }>;
   loyalty(): Promise<LoyaltyInfo>;
 }
 
@@ -123,6 +125,7 @@ export function createMemberApi(token: () => Promise<string | null>): MemberApi 
     pendingSurvey: () => get('/survey'),
     submitSurvey: (input) => post('/survey', input),
     consentForm: () => get('/consent-form'),
+    signConsent: (input) => post('/consent-form', input),
     loyalty: () => get('/loyalty'),
   };
 }
