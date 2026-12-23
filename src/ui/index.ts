@@ -20,3 +20,5 @@ export * from './Logo';
 export * from './MacroBar';
 export * from './ModalScreen';
 export * from './KeyboardSafe';
+export * from './HeroPanel';
+export * from './ErrorState';

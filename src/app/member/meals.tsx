@@ -3,14 +3,12 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
 import { Alert, View } from 'react-native';
-import { MEAL_RATING_LABELS, MEAL_SLOT_LABELS, type MealRating, type MealSlot } from '@/api/member';
+import { MEAL_RATING_LABELS, MEAL_RATING_TONES, MEAL_SLOT_LABELS, type MealSlot } from '@/api/member';
 import { useAddMealLog, useMealLogs } from '@/features/memberQueries';
 import { dayMonth } from '@/lib/format';
 import { useAppTheme } from '@/theme/theme';
-import type { Tone } from '@/theme/tokens';
 import { Button, Card, Chips, EmptyState, Input, Pill, Screen, SectionHeader, Text } from '@/ui';
 
-const RATING_TONE: Record<MealRating, Tone> = { great: 'positive', ok: 'warning', attention: 'danger' };
 const SLOTS = Object.entries(MEAL_SLOT_LABELS).map(([value, label]) => ({ value: value as MealSlot, label }));
 
 function today(): string {
@@ -90,15 +88,15 @@ export default function MemberMeals() {
   };
 
   return (
-    <Screen tabBar eyebrow="Fotoğraflı öğün günlüğü" title="Öğünlerim" subtitle="Tabağınızın fotoğrafını çekin, diyetisyeniniz değerlendirsin." refreshing={logs.isRefetching} onRefresh={logs.refetch}>
+    <Screen tabBar title="Öğünlerim" subtitle="Tabağınızın fotoğrafını çekin, diyetisyeniniz değerlendirsin." refreshing={logs.isRefetching} onRefresh={logs.refetch}>
       <Card style={{ gap: 12 }}>
         <Chips<MealSlot> value={slot} onChange={setSlot} options={SLOTS} />
         {photo ? (
           <Image source={{ uri: photo }} style={{ width: '100%', aspectRatio: 4 / 3, borderRadius: 16 }} contentFit="cover" accessibilityLabel="Seçilen öğün fotoğrafı" />
         ) : null}
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Button label="Fotoğraf çek" icon="camera-outline" variant="secondary" loading={preparing} onPress={() => pick(true)} style={{ flex: 1 }} />
-          <Button label="Galeriden" icon="images-outline" variant="secondary" disabled={preparing} onPress={() => pick(false)} style={{ flex: 1 }} />
+          <Button label="Kamera" icon="camera-outline" variant="secondary" loading={preparing} onPress={() => pick(true)} style={{ flex: 1 }} />
+          <Button label="Galeri" icon="images-outline" variant="secondary" disabled={preparing} onPress={() => pick(false)} style={{ flex: 1 }} />
         </View>
         <Input label="Not (isteğe bağlı)" placeholder="Ör. ızgara tavuk, bulgur pilavı, salata" value={note} onChangeText={setNote} multiline maxLength={500} />
         <Button label="Diyetisyenime gönder" icon="send-outline" full loading={add.isPending} onPress={save} />
@@ -117,7 +115,7 @@ export default function MemberMeals() {
                   {MEAL_SLOT_LABELS[l.slot]} · {dayMonth(l.date)}
                   {l.time ? ` ${l.time}` : ''}
                 </Text>
-                {l.rating ? <Pill label={MEAL_RATING_LABELS[l.rating]} tone={RATING_TONE[l.rating]} /> : <Pill label="Bekliyor" tone="neutral" />}
+                {l.rating ? <Pill label={MEAL_RATING_LABELS[l.rating]} tone={MEAL_RATING_TONES[l.rating]} /> : <Pill label="Bekliyor" tone="neutral" />}
               </View>
               {l.note ? <Text tone="muted">{l.note}</Text> : null}
               {l.comment ? (

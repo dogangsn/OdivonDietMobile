@@ -2,7 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { View } from 'react-native';
 import { useAppTheme } from '@/theme/theme';
 
-export function ProgressBar({ value, height = 8, tone = 'positive' }: { value: number; height?: number; tone?: 'positive' | 'primary' }) {
+export function ProgressBar({ value, height = 6, tone = 'primary' }: { value: number; height?: number; tone?: 'positive' | 'primary' }) {
   const { colors } = useAppTheme();
   const pct = Math.max(0, Math.min(100, value));
   const gradient = tone === 'positive' ? (['#34D399', '#10B981'] as const) : colors.gradient;

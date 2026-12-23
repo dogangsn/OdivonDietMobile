@@ -65,7 +65,7 @@ export default function Staff() {
       right={<IconButton icon="person-add-outline" label="Personel ekle" onPress={() => router.push('/staff/new')} />}
     >
       {isLoading ? (
-        [0, 1, 2].map((i) => <Skeleton key={i} height={72} radius={22} />)
+        [0, 1, 2].map((i) => <Skeleton key={i} height={72} radius={20} />)
       ) : data && data.length ? (
         <Card padded={false} style={{ paddingVertical: 4 }}>
           {data.map((m, i) => (

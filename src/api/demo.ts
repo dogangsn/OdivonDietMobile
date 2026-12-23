@@ -1,3 +1,7 @@
+import { SEED_FOODS } from '@/domain/foods';
+import type { FoodItem, LabPanel } from '@/domain/nutrition';
+import { PLAN_PRESETS, presetMeals, toPlanMeals } from '@/domain/planPresets';
+import type { StaffMealLog } from './member';
 import type { DietApi } from './port';
 import type {
   Client,
@@ -50,6 +54,9 @@ interface Db {
   tasks: Task[];
   requests: MemberRequest[];
   staff: StaffMember[];
+  mealLogs: StaffMealLog[];
+  foods: FoodItem[];
+  labs: LabPanel[];
 }
 
 function seed(): Db {
@@ -134,13 +141,7 @@ function seed(): Db {
     clients.push(c);
   });
 
-  const meals = [
-    { name: 'Kahvaltı', time: '08:00', kcal: 413, proteinG: 24, carbG: 38, fatG: 17 },
-    { name: 'Ara öğün', time: '10:30', kcal: 165, proteinG: 8, carbG: 20, fatG: 6 },
-    { name: 'Öğle', time: '13:00', kcal: 495, proteinG: 36, carbG: 48, fatG: 16 },
-    { name: 'Ara öğün', time: '16:00', kcal: 165, proteinG: 10, carbG: 14, fatG: 7 },
-    { name: 'Akşam', time: '19:00', kcal: 413, proteinG: 30, carbG: 32, fatG: 16 },
-  ];
+  const meals = toPlanMeals(presetMeals(PLAN_PRESETS[0]!, SEED_FOODS), 1650);
   const plans: Plan[] = clients.map((c, i) => ({
     id: `p${i + 1}`,
     clientId: c.id,
@@ -229,7 +230,19 @@ function seed(): Db {
     { uid: 'demo-dyt2', displayName: 'Dyt. Selin Koç', email: 'selin@odivon.com', isOwner: false, roleKey: 'diet-dietitian', roleLabel: STAFF_ROLE_LABELS['diet-dietitian'], status: 'active', isMe: false, createdAt: now },
   ];
 
-  return { clients, measurements, plans, consultations, conversations, messages, tasks, requests, staff };
+  const day = (offset: number) => at(offset, 12).slice(0, 10);
+  const mealLogs: StaffMealLog[] = [
+    { clientId: 'c1', date: day(0), slot: 'lunch' as const, time: '13:10', note: 'Izgara tavuk, bulgur pilavı ve mevsim salata', rating: null, comment: '' },
+    { clientId: 'c2', date: day(0), slot: 'breakfast' as const, time: '08:20', note: '2 yumurta, 1 dilim ekşi mayalı ekmek, domates ve salatalık', rating: null, comment: '' },
+    { clientId: 'c5', date: day(-1), slot: 'dinner' as const, time: '20:40', note: 'Misafirlikteydim, 2 dilim börek yedim', rating: 'ok' as const, comment: 'Yarın kaldığımız yerden devam edelim.' },
+    { clientId: 'c1', date: day(-1), slot: 'snack_pm' as const, time: '16:15', note: 'Kefir ve ceviz', rating: 'great' as const, comment: '' },
+  ].map((l) => ({ id: id('ml'), photo: null, reviewedAt: l.rating ? now : null, createdAt: now, ...l }));
+
+  const labs: LabPanel[] = [
+    { id: 'lab-1', clientId: 'c5', date: day(-9), fastingGlucoseMgDl: 102, fastingInsulinUiuMl: 14.2, hba1cPct: 5.8, triglyceridesMgDl: 168, hdlMgDl: 44, ldlMgDl: 126, ferritinNgMl: 18, vitaminDNgMl: 19, vitaminB12PgMl: 265, tshMiuL: 2.4, uricAcidMgDl: null, crpMgL: null },
+  ];
+
+  return { clients, measurements, plans, consultations, conversations, messages, tasks, requests, staff, mealLogs, foods: [...SEED_FOODS], labs };
 }
 
 export function createDemoApi(): DietApi {
@@ -250,6 +263,10 @@ export function createDemoApi(): DietApi {
     }
     Object.assign(conv, { lastMessageAt: now, lastMessagePreview: body, lastAuthor: author, unreadForMember: conv.unreadForMember + 1 });
     return message;
+  };
+
+  const completeActivePlans = (clientId: string) => {
+    for (const p of db.plans) if (p.clientId === clientId && p.status === 'active') p.status = 'completed';
   };
 
   return {
@@ -472,6 +489,41 @@ export function createDemoApi(): DietApi {
       if (input.role) Object.assign(member, { roleKey: input.role, roleLabel: STAFF_ROLE_LABELS[input.role] });
       if (input.status) member.status = input.status;
       return wait(member);
+    },
+    plans: (p) => wait(db.plans.filter((x) => !p?.clientId || x.clientId === p.clientId).sort((a, b) => b.startDate.localeCompare(a.startDate))),
+    plan: (pid) => {
+      const plan = db.plans.find((x) => x.id === pid);
+      return plan ? wait(plan) : Promise.reject(new Error('Plan bulunamadı.'));
+    },
+    createPlan: (input) => {
+      const now = iso(new Date());
+      const plan: Plan = { id: id('p'), notes: '', createdAt: now, updatedAt: now, ...input };
+      if (plan.status === 'active') completeActivePlans(plan.clientId);
+      db.plans.push(plan);
+      return wait(plan);
+    },
+    updatePlan: (pid, input) => {
+      const plan = db.plans.find((x) => x.id === pid);
+      if (!plan) return Promise.reject(new Error('Plan bulunamadı.'));
+      if (input.status === 'active' && plan.status !== 'active') completeActivePlans(plan.clientId);
+      Object.assign(plan, input, { updatedAt: iso(new Date()) });
+      return wait(plan);
+    },
+    mealLogs: (p) => wait(db.mealLogs.filter((l) => !p?.clientId || l.clientId === p.clientId).sort((a, b) => `${b.date}${b.time}`.localeCompare(`${a.date}${a.time}`))),
+    reviewMealLog: (lid, input) => {
+      const log = db.mealLogs.find((l) => l.id === lid);
+      if (!log) return Promise.reject(new Error('Öğün kaydı bulunamadı.'));
+      Object.assign(log, { rating: input.rating, comment: input.comment ?? '', reviewedAt: iso(new Date()) });
+      return wait(log);
+    },
+    library: () => wait({ foods: db.foods, labs: db.labs }),
+    saveFood: (food) => {
+      db.foods = [food, ...db.foods.filter((f) => f.id !== food.id)];
+      return wait(food);
+    },
+    saveLab: (panel) => {
+      db.labs = [panel, ...db.labs.filter((l) => l.id !== panel.id)];
+      return wait(panel);
     },
     registerDevice: () => wait({ ok: true }),
   };

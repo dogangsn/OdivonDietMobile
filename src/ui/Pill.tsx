@@ -15,9 +15,9 @@ export function Pill({ label, tone = 'neutral', icon, solid }: { label: string; 
         alignItems: 'center',
         gap: 4,
         alignSelf: 'flex-start',
-        paddingHorizontal: 10,
+        paddingHorizontal: 8,
         paddingVertical: 4,
-        borderRadius: 999,
+        borderRadius: 8,
         backgroundColor: solid ? (tone === 'primary' ? colors.primary : t.fg) : t.bg,
       }}
     >

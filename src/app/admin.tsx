@@ -13,8 +13,8 @@ export default function Admin() {
   if (isLoading || !data)
     return (
       <Screen back title="Klinik özeti">
-        <Skeleton height={120} radius={26} />
-        <Skeleton height={200} radius={26} />
+        <Skeleton height={120} radius={20} />
+        <Skeleton height={200} radius={20} />
       </Screen>
     );
   const maxMonth = Math.max(1, ...data.newClientsByMonth.map((m) => m.count));
