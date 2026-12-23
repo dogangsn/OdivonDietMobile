@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { MealSlot } from '@/api/member';
+import type { MealSlot, NewMemberRequest } from '@/api/member';
 import { useMemberApi } from '@/auth/session';
 
 export const memberKeys = {
@@ -13,6 +13,7 @@ export const memberKeys = {
   survey: ['m', 'survey'] as const,
   consent: ['m', 'consent'] as const,
   loyalty: ['m', 'loyalty'] as const,
+  requests: ['m', 'requests'] as const,
 };
 
 export const useMemberMe = () => {
@@ -115,6 +116,22 @@ export const useSubmitSurvey = () => {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: memberKeys.survey });
       qc.invalidateQueries({ queryKey: memberKeys.loyalty });
+    },
+  });
+};
+
+export const useMemberRequests = () => {
+  const api = useMemberApi();
+  return useQuery({ queryKey: memberKeys.requests, queryFn: () => api.requests() });
+};
+export const useCreateMemberRequest = () => {
+  const api = useMemberApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: NewMemberRequest) => api.createRequest(input),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: memberKeys.requests });
+      qc.invalidateQueries({ queryKey: memberKeys.messages });
     },
   });
 };

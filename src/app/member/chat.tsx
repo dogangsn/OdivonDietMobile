@@ -4,6 +4,7 @@ import { FlatList, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Message } from '@/api/types';
 import { useMemberMarkRead, useMemberMe, useMemberMessages, useSendMemberMessage } from '@/features/memberQueries';
+import { TAB_BAR_HEIGHT } from '@/features/TabBarBase';
 import { time } from '@/lib/format';
 import { useAppTheme } from '@/theme/theme';
 import { font } from '@/theme/tokens';
@@ -108,7 +109,7 @@ export default function MemberChat() {
           </View>
         }
       />
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10, paddingHorizontal: 12, paddingTop: 10, paddingBottom: insets.bottom + 96, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bgElevated }}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10, paddingHorizontal: 12, paddingTop: 10, paddingBottom: insets.bottom + TAB_BAR_HEIGHT + 10, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bgElevated }}>
         <View style={{ flex: 1, minHeight: 46, maxHeight: 120, borderRadius: 23, backgroundColor: colors.cardMuted, paddingHorizontal: 16, justifyContent: 'center' }}>
           <TextInput
             value={text}

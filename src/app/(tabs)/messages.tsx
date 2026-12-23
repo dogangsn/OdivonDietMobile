@@ -12,7 +12,7 @@ export default function Messages() {
   return (
     <Screen tabBar title="Mesajlar" subtitle={unread ? `${unread} okunmamış mesaj` : 'Tüm mesajlar okundu'} refreshing={isRefetching} onRefresh={refetch} right={<IconButton icon="create-outline" label="Yeni mesaj" tone="primary" onPress={() => router.push('/chat/new')} />}>
       {isLoading ? (
-        [0, 1, 2].map((i) => <Skeleton key={i} height={78} radius={26} />)
+        [0, 1, 2].map((i) => <Skeleton key={i} height={78} radius={20} />)
       ) : data && data.length ? (
         <Card padded={false} style={{ paddingVertical: 6 }}>
           {data.map((c, i) => {

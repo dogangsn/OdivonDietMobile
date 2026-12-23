@@ -46,10 +46,10 @@ export function Button({ label, onPress, variant = 'primary', icon, loading, dis
         shell,
         variant === 'primary' && {
           shadowColor: colors.primary,
-          shadowOpacity: isDark ? 0.3 : 0.35,
-          shadowRadius: 16,
-          shadowOffset: { width: 0, height: 8 },
-          elevation: 6,
+          shadowOpacity: isDark ? 0 : 0.2,
+          shadowRadius: 8,
+          shadowOffset: { width: 0, height: 3 },
+          elevation: 2,
           overflow: 'visible',
         },
         style,
@@ -97,7 +97,7 @@ export function IconButton({
       style={{
         width: size,
         height: size,
-        borderRadius: size / 2,
+        borderRadius: radius.md,
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: tone === 'primary' ? colors.primarySoft : colors.card,

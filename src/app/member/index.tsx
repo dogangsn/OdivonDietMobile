@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Linking, View } from 'react-native';
 import { useSession } from '@/auth/session';
+import { HabitCard } from '@/features/HabitCard';
 import {
   useAddWeight,
   useCompleteTask,
@@ -17,9 +17,11 @@ import {
 } from '@/features/memberQueries';
 import { CHANNEL, TASK_CATEGORY, dayMonth, greeting, kg, longDate, time, untilLabel } from '@/lib/format';
 import { useAppTheme } from '@/theme/theme';
-import { Button, Card, Icon, IconButton, IconTile, Input, ListRow, ProgressRing, ScalePressable, Screen, SectionHeader, Skeleton, Text, TrendChart } from '@/ui';
+import { Button, Card, HeroPanel, Icon, IconButton, IconTile, Input, ListRow, ProgressRing, ScalePressable, Screen, SectionHeader, Skeleton, Text, TrendChart } from '@/ui';
 
 export const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL ?? 'https://diet.odivon.com';
+
+const isSoon = (iso: string) => new Date(iso).getTime() - Date.now() < 3_600_000;
 
 function SurveyCard({ consultationId }: { consultationId: string }) {
   const { colors } = useAppTheme();
@@ -31,7 +33,7 @@ function SurveyCard({ consultationId }: { consultationId: string }) {
   if (reviewUrl !== undefined) {
     return (
       <Card style={{ gap: 10 }}>
-        <Text variant="heading">Teşekkürler! 💜</Text>
+        <Text variant="heading">Teşekkürler</Text>
         <Text tone="muted">Görüşünüz diyetisyeninize iletildi.</Text>
         {reviewUrl ? <Button label="Google'da da değerlendir" icon="star-outline" variant="secondary" onPress={() => Linking.openURL(reviewUrl)} /> : null}
       </Card>
@@ -122,9 +124,8 @@ export default function MemberToday() {
   return (
     <Screen
       tabBar
-      eyebrow={longDate()}
       title={`${greeting()}${client ? `, ${client.firstName}` : ''}`}
-      subtitle={me.data ? `${me.data.clinic.name}${me.data.dietitian ? ` · ${me.data.dietitian.name}` : ''}` : undefined}
+      subtitle={me.data ? [longDate(), me.data.dietitian?.name ?? me.data.clinic.name].join(', ') : longDate()}
       refreshing={me.isRefetching}
       onRefresh={refresh}
       right={<IconButton icon="log-out-outline" label="Çıkış yap" onPress={confirmSignOut} />}
@@ -135,7 +136,7 @@ export default function MemberToday() {
         </Card>
       ) : null}
 
-      <LinearGradient colors={colors.heroGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 28, padding: 20, gap: 10, overflow: 'hidden' }}>
+      <HeroPanel style={{ gap: 8 }}>
         <Text variant="caption" color="rgba(255,255,255,0.85)" weight="bold">
           {next ? 'Sıradaki görüşmeniz' : 'Yaklaşan görüşme yok'}
         </Text>
@@ -144,19 +145,22 @@ export default function MemberToday() {
         ) : next ? (
           <>
             <Text variant="title" color="#FFFFFF">
-              {new Date(next.at).toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' })} · {time(next.at)}
+              {new Date(next.at).toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' })}, {time(next.at)}
             </Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Icon name={CHANNEL[next.channel].icon} size={16} color="#FFFFFF" />
               <Text color="rgba(255,255,255,0.9)">
-                {CHANNEL[next.channel].label} · {next.durationMin} dk · {untilLabel(next.at)}
+                {CHANNEL[next.channel].label}, {next.durationMin} dk{isSoon(next.at) ? `, ${untilLabel(next.at)}` : ''}
               </Text>
             </View>
           </>
         ) : (
-          <Text color="rgba(255,255,255,0.9)">Randevu için diyetisyeninize mesaj yazabilirsiniz.</Text>
+          <View style={{ alignItems: 'flex-start', gap: 12 }}>
+            <Text color="rgba(255,255,255,0.9)">Size uygun gün ve saati seçin, diyetisyeniniz onaylasın.</Text>
+            <Button label="Randevu iste" icon="calendar-outline" onPress={() => router.push({ pathname: '/my-requests/new', params: { type: 'appointment' } })} />
+          </View>
         )}
-      </LinearGradient>
+      </HeroPanel>
 
       {consent.data && !consent.data.signed ? (
         <Card onPress={() => router.push('/consent')} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }} accessibilityLabel="Onam formunu imzala">
@@ -164,7 +168,7 @@ export default function MemberToday() {
           <View style={{ flex: 1 }}>
             <Text variant="bodyStrong">Onam formunu imzalayın</Text>
             <Text variant="caption" tone="muted">
-              {consent.data.title} · telefonunuzdan imzalayabilirsiniz
+              {consent.data.title}
             </Text>
           </View>
           <Icon name="chevron-forward" size={18} color={colors.textSubtle} />
@@ -173,10 +177,21 @@ export default function MemberToday() {
 
       {survey.data ? <SurveyCard consultationId={survey.data.consultationId} /> : null}
 
+      {me.data ? <HabitCard me={me.data} /> : null}
+
+      <Card style={{ paddingVertical: 4 }}>
+        <ListRow
+          onPress={() => router.push('/my-requests')}
+          leading={<IconTile name="file-tray-full-outline" size={38} />}
+          title="Taleplerim"
+          subtitle="Randevu, plan değişikliği, belge"
+        />
+      </Card>
+
       <SectionHeader title="İlerlemem" />
       <Card style={{ gap: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-          <ProgressRing value={client?.goalProgressPct ?? null} size={72} label="hedef" />
+          <ProgressRing value={client?.goalProgressPct ?? null} size={72} />
           <View style={{ flex: 1, gap: 2 }}>
             <Text variant="caption" tone="muted">
               Güncel kilo
@@ -184,7 +199,7 @@ export default function MemberToday() {
             <Text variant="metric">{client?.currentWeightKg ? `${kg(client.currentWeightKg)} kg` : '—'}</Text>
             {client?.targetWeightKg ? (
               <Text variant="caption" tone="muted">
-                Hedef {kg(client.targetWeightKg)} kg · başlangıç {kg(client.startWeightKg)} kg
+                Hedef {kg(client.targetWeightKg)} kg, başlangıç {kg(client.startWeightKg)} kg
               </Text>
             ) : null}
           </View>
@@ -220,7 +235,7 @@ export default function MemberToday() {
               ))}
             </View>
             <Text variant="caption" tone="muted">
-              {loyalty.data.card.points} puan · Kart dolunca: {loyalty.data.rules.rewardText}
+              {loyalty.data.card.points} puan. Kart dolunca: {loyalty.data.rules.rewardText}
             </Text>
           </Card>
         </>
@@ -250,7 +265,7 @@ export default function MemberToday() {
         </Card>
       ) : (
         <Card muted>
-          <Text tone="muted">Açık göreviniz yok. Harika gidiyorsunuz! 🎉</Text>
+          <Text tone="muted">Açık göreviniz yok.</Text>
         </Card>
       )}
     </Screen>

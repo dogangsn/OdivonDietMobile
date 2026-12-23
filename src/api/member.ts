@@ -1,5 +1,6 @@
+import type { Tone } from '@/theme/tokens';
 import { ApiError, API_BASE_URL } from './http';
-import type { Consultation, Measurement, Message, Plan, Task } from './types';
+import type { Channel, Consultation, Measurement, MemberRequest, Message, Plan, RequestType, Task } from './types';
 
 export type MealSlot = 'breakfast' | 'snack_am' | 'lunch' | 'snack_pm' | 'dinner' | 'night';
 export type MealRating = 'great' | 'ok' | 'attention';
@@ -19,6 +20,8 @@ export const MEAL_RATING_LABELS: Record<MealRating, string> = {
   attention: 'Dikkat',
 };
 
+export const MEAL_RATING_TONES: Record<MealRating, Tone> = { great: 'positive', ok: 'warning', attention: 'danger' };
+
 /** `/diet/portal/me` */
 export interface MemberMe {
   client: {
@@ -30,6 +33,8 @@ export interface MemberMe {
     targetWeightKg: number;
     currentWeightKg: number;
     goalProgressPct: number | null;
+    allergies?: string[];
+    waterTargetL?: number | null;
   };
   clinic: { name: string };
   dietitian: { id: string; name: string } | null;
@@ -50,6 +55,20 @@ export interface MealLog {
   comment: string;
   reviewedAt: string | null;
   createdAt: string;
+}
+
+/** A meal log as staff see it. */
+export interface StaffMealLog extends MealLog {
+  clientId: string;
+}
+
+export interface NewMemberRequest {
+  type: RequestType;
+  subject: string;
+  detail?: string;
+  preferredDate?: string;
+  preferredTime?: string;
+  preferredChannel?: Channel;
 }
 
 export interface LoyaltyInfo {
@@ -83,6 +102,8 @@ export interface MemberApi {
   consentForm(): Promise<ConsentFormInfo>;
   signConsent(input: { fullName: string; signature: string; formVersion: string; accepted: true }): Promise<{ signedAt: string; formVersion: string }>;
   loyalty(): Promise<LoyaltyInfo>;
+  requests(): Promise<MemberRequest[]>;
+  createRequest(input: NewMemberRequest): Promise<MemberRequest>;
 }
 
 export function createMemberApi(token: () => Promise<string | null>): MemberApi {
@@ -104,7 +125,8 @@ export function createMemberApi(token: () => Promise<string | null>): MemberApi 
     if (!response.ok || json?.success === false) {
       throw new ApiError(response.status, json?.error?.code ?? 'HTTP_ERROR', json?.error?.message ?? 'Sunucuya ulaşılamadı. Lütfen tekrar deneyin.');
     }
-    return (json?.data ?? (json as T)) as T;
+    // `data: null` is an answer ("nothing pending"), not a missing envelope.
+    return (json && 'data' in json ? json.data : json) as T;
   }
   const get = <T,>(path: string) => request<T>('GET', path);
   const post = <T,>(path: string, body?: unknown) => request<T>('POST', path, body ?? {});
@@ -127,5 +149,7 @@ export function createMemberApi(token: () => Promise<string | null>): MemberApi 
     consentForm: () => get('/consent-form'),
     signConsent: (input) => post('/consent-form', input),
     loyalty: () => get('/loyalty'),
+    requests: () => get('/requests'),
+    createRequest: (input) => post('/requests', input),
   };
 }

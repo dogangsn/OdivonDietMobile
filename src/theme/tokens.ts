@@ -1,8 +1,10 @@
 /**
- * OdivonDiet design tokens. Same language as the web panel (redesign/*.png): Plus Jakarta Sans,
- * indigo → violet brand gradient, emerald for progress, soft pastel icon tiles, large rounded cards.
+ * OdivonDiet design tokens, taken from the app icon: a violet slanted "O" on navy. Navy carries the
+ * hero panels, violet marks actions and progress, other hues only carry meaning (good, warning, error).
  */
 export const palette = {
+  navy: '#101828',
+  brand: '#917AFF',
   indigo: '#6366F1',
   violet: '#7C3AED',
   violetDeep: '#5B21B6',
@@ -42,18 +44,18 @@ export interface ThemeColors {
 }
 
 export const light: ThemeColors = {
-  bg: '#F6F7FB',
+  bg: '#F6F7FA',
   bgElevated: '#FFFFFF',
   card: '#FFFFFF',
-  cardMuted: '#F3F4F9',
-  border: '#E8EAF2',
-  borderStrong: '#D9DCE8',
-  text: '#0F172A',
-  textMuted: '#5B6478',
-  textSubtle: '#8A93A6',
+  cardMuted: '#F1F3F8',
+  border: '#E4E8F0',
+  borderStrong: '#CFD6E3',
+  text: '#101828',
+  textMuted: '#526077',
+  textSubtle: '#69758B',
   primary: '#6D4AFF',
   primaryText: '#5B32F0',
-  primarySoft: '#F1EDFF',
+  primarySoft: '#EFEBFF',
   positive: '#059669',
   positiveSoft: '#E7F8F1',
   warning: '#B45309',
@@ -63,25 +65,25 @@ export const light: ThemeColors = {
   info: '#0284C7',
   infoSoft: '#E8F5FD',
   overlay: 'rgba(15, 23, 42, 0.45)',
-  tabBar: 'rgba(255, 255, 255, 0.92)',
-  shadow: '#4C3FB0',
-  gradient: [palette.indigo, palette.violet],
-  heroGradient: ['#6366F1', '#7C3AED', '#9333EA'],
+  tabBar: '#FFFFFF',
+  shadow: '#101828',
+  gradient: ['#7A5CFF', '#6D4AFF'],
+  heroGradient: ['#101828', '#141E34', '#1B2444'],
 };
 
 export const dark: ThemeColors = {
-  bg: '#0B0D17',
-  bgElevated: '#12152A',
-  card: '#151829',
-  cardMuted: '#1C2036',
-  border: '#242842',
-  borderStrong: '#30355A',
-  text: '#F3F4FA',
-  textMuted: '#A3A9C2',
-  textSubtle: '#6E7493',
-  primary: '#8B6CFF',
-  primaryText: '#B4A1FF',
-  primarySoft: '#241E4A',
+  bg: '#0B1120',
+  bgElevated: '#101828',
+  card: '#141D30',
+  cardMuted: '#1C2740',
+  border: '#24314C',
+  borderStrong: '#354566',
+  text: '#F2F4FA',
+  textMuted: '#A6B1C9',
+  textSubtle: '#8794B0',
+  primary: '#7C5CFF',
+  primaryText: '#B3A2FF',
+  primarySoft: '#262350',
   positive: '#34D399',
   positiveSoft: '#0F2E26',
   warning: '#FBBF24',
@@ -91,13 +93,13 @@ export const dark: ThemeColors = {
   info: '#38BDF8',
   infoSoft: '#0E2A3B',
   overlay: 'rgba(0, 0, 0, 0.6)',
-  tabBar: 'rgba(18, 21, 42, 0.92)',
+  tabBar: '#101828',
   shadow: '#000000',
-  gradient: ['#6D6AF8', '#8B5CF6'],
-  heroGradient: ['#4F46E5', '#6D28D9', '#7E22CE'],
+  gradient: ['#7C5CFF', '#6D4AFF'],
+  heroGradient: ['#17213A', '#1A2544', '#232C56'],
 };
 
-export const radius = { sm: 10, md: 14, lg: 20, xl: 26, pill: 999 } as const;
+export const radius = { sm: 8, md: 12, lg: 14, xl: 20, pill: 999 } as const;
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28 } as const;
 
 export const font = {

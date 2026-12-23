@@ -49,7 +49,9 @@ export default function NewConsultation() {
           const active = c.id === clientId;
           return (
             <ScalePressable key={c.id} onPress={() => setClientId(c.id)} accessibilityLabel={name} accessibilityState={{ selected: active }} style={{ alignItems: 'center', gap: 6, width: 72 }}>
-              <Avatar name={name} size={54} ring={active ? colors.primary : 'transparent'} />
+              <View style={{ padding: 3, borderRadius: 22, borderWidth: 2, borderColor: active ? colors.primary : 'transparent' }}>
+                <Avatar name={name} size={50} />
+              </View>
               <Text variant="caption" weight={active ? 'bold' : 'medium'} numberOfLines={1} color={active ? colors.primaryText : colors.textMuted}>
                 {c.firstName}
               </Text>

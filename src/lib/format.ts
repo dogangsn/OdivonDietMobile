@@ -100,3 +100,11 @@ export function bmiLabel(value: number): { label: string; tone: Tone } {
   if (value < 30) return { label: 'Fazla kilolu', tone: 'warning' };
   return { label: 'Obez', tone: 'danger' };
 }
+
+/** Adherence is scored 0–5 on the web panel and 0–100 in older mobile records. */
+export const adherenceLabel = (value: number) => (value <= 5 ? `${value.toLocaleString(tr)}/5` : `%${value}`);
+/** Turkish decimal input ("72,4") to a number; empty or invalid text gives null. */
+export function parseNumber(text: string): number | null {
+  const value = Number(text.trim().replace(',', '.'));
+  return text.trim() && Number.isFinite(value) ? value : null;
+}

@@ -34,6 +34,10 @@ function RootStack() {
         <Stack.Screen name="task/new" options={{ presentation: 'modal' }} />
         <Stack.Screen name="chat/new" options={{ presentation: 'modal' }} />
         <Stack.Screen name="staff/new" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="plan/edit" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="food/new" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="lab/new" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="my-requests/new" options={{ presentation: 'modal' }} />
         <Stack.Screen name="consent" options={{ presentation: 'modal' }} />
       </Stack>
     </>

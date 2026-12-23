@@ -51,8 +51,8 @@ export function TrendChart({ points, target, height = 150, unit = 'kg' }: { poin
                 <Stop offset="1" stopColor={colors.primary} stopOpacity={0} />
               </LinearGradient>
               <LinearGradient id="stroke" x1="0" y1="0" x2="1" y2="0">
-                <Stop offset="0" stopColor="#6366F1" />
-                <Stop offset="1" stopColor="#9333EA" />
+                <Stop offset="0" stopColor="#917AFF" />
+                <Stop offset="1" stopColor={colors.primary} />
               </LinearGradient>
             </Defs>
             {target !== undefined ? (

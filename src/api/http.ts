@@ -1,4 +1,6 @@
 import Constants from 'expo-constants';
+import { SEED_FOODS } from '@/domain/foods';
+import { mergeFoods, type FoodItem, type LabPanel } from '@/domain/nutrition';
 import type { DietApi } from './port';
 
 export const API_BASE_URL: string =
@@ -46,11 +48,20 @@ export function createHttpApi(token: TokenProvider): DietApi {
         json?.error?.message ?? 'Sunucuya ulaşılamadı. Lütfen tekrar deneyin.',
       );
     }
-    return (json?.data ?? (json as T)) as T;
+    // `data: null` is an answer ("nothing pending"), not a missing envelope.
+    return (json && 'data' in json ? json.data : json) as T;
   }
   const get = <T,>(path: string) => request<T>('GET', path);
   const post = <T,>(path: string, body?: unknown) => request<T>('POST', path, body ?? {});
   const patch = <T,>(path: string, body: unknown) => request<T>('PATCH', path, body);
+
+  /** Web panel sync endpoint. It answers 200 even when a record is refused, so check the list. */
+  const saveRecord = async (kind: 'foods' | 'labs', record: FoodItem | LabPanel) => {
+    const result = await post<{ rejected?: { reason: string }[] }>('/diet/workspace/changes', { [kind]: { upsert: [record] } });
+    const refused = result.rejected?.[0];
+    if (refused) throw new ApiError(422, 'DIET_RECORD_REJECTED', refused.reason);
+    return result;
+  };
 
   return {
     me: () => get('/identity/me'),
@@ -78,6 +89,18 @@ export function createHttpApi(token: TokenProvider): DietApi {
     inviteStaff: (input) => post('/diet/staff', input),
     resendStaffInvite: (uid) => post(`/diet/staff/${uid}/invite`),
     updateStaff: (uid, input) => patch(`/diet/staff/${uid}`, input),
+    plans: (p) => get(`/diet/plans${query(p)}`),
+    plan: (id) => get(`/diet/plans/${id}`),
+    createPlan: (input) => post('/diet/plans', input),
+    updatePlan: (id, input) => patch(`/diet/plans/${id}`, input),
+    mealLogs: (p) => get(`/diet/meal-logs${query(p)}`),
+    reviewMealLog: (id, input) => patch(`/diet/meal-logs/${id}/review`, input),
+    library: async () => {
+      const ws = await get<{ foods?: FoodItem[]; removedFoodIds?: string[]; labs?: LabPanel[] }>('/diet/workspace');
+      return { foods: mergeFoods(SEED_FOODS, ws.foods ?? [], ws.removedFoodIds ?? []), labs: ws.labs ?? [] };
+    },
+    saveFood: (food) => saveRecord('foods', food),
+    saveLab: (panel) => saveRecord('labs', panel),
     registerDevice: (token, platform) => post('/diet/devices', { token, platform }),
   };
 }
