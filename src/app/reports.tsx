@@ -3,7 +3,8 @@ import { View } from 'react-native';
 import { useClients, useConsultations } from '@/features/queries';
 import { adherenceLabel, kg, PROGRAM_LABELS } from '@/lib/format';
 import { useAppTheme } from '@/theme/theme';
-import { Avatar, Card, EmptyState, ErrorState, HeroPanel, ProgressBar, ProgressRing, Screen, SectionHeader, Skeleton, Text } from '@/ui';
+import { palette } from '@/theme/tokens';
+import { Avatar, Card, EmptyState, CountUp, ErrorState, ProgressBar, ProgressRing, Screen, SectionHeader, Skeleton, Text } from '@/ui';
 
 /** Progress of every active client, best first (web panel "Raporlar"). */
 export default function Reports() {
@@ -29,6 +30,23 @@ export default function Reports() {
     <Screen
       back
       title="Raporlar"
+      hero={
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
+          <View style={{ flex: 1 }}>
+            <Text variant="bodyStrong" color="rgba(255,255,255,0.85)">
+              Danışanlarınız toplam
+            </Text>
+            <CountUp value={lost} format={kg} variant="metric" color="#FFFFFF" style={{ fontSize: 58, lineHeight: 66 }} />
+            <Text variant="bodyStrong" weight="bold" color={palette.lime}>
+              kilo verdi
+            </Text>
+            <Text variant="caption" color="rgba(255,255,255,0.85)" style={{ marginTop: 6 }}>
+              {rows.length} aktif danışan, {reached} hedefe ulaştı
+            </Text>
+          </View>
+          <ProgressRing onNavy value={average} size={124} />
+        </View>
+      }
       refreshing={clients.isRefetching}
       onRefresh={() => {
         clients.refetch();
@@ -37,8 +55,8 @@ export default function Reports() {
     >
       {clients.isLoading ? (
         <>
-          <Skeleton height={130} radius={20} />
-          <Skeleton height={320} radius={20} />
+          <Skeleton height={130} radius={28} />
+          <Skeleton height={320} radius={28} />
         </>
       ) : clients.isError ? (
         <ErrorState error={clients.error} onRetry={clients.refetch} />
@@ -46,22 +64,6 @@ export default function Reports() {
         <EmptyState icon="bar-chart-outline" title="Aktif danışan yok" body="Danışan ekledikçe ilerlemeleri burada görünür." />
       ) : (
         <>
-          <HeroPanel ring={250}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text variant="caption" color="rgba(255,255,255,0.75)">
-                  Danışanlarınızın verdiği toplam kilo
-                </Text>
-                <Text variant="metric" color="#FFFFFF">
-                  {kg(lost)} kg
-                </Text>
-                <Text variant="caption" color="rgba(255,255,255,0.8)">
-                  {rows.length} aktif danışan, {reached} hedefe ulaştı
-                </Text>
-              </View>
-              <ProgressRing onNavy value={average} size={84} />
-            </View>
-          </HeroPanel>
           <SectionHeader title="Danışan ilerlemesi" />
           <Card style={{ paddingVertical: 4 }}>
             {rows.map((r, i) => {

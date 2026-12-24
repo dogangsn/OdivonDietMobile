@@ -1,7 +1,8 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { ActivityIndicator, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useAppTheme } from '@/theme/theme';
-import { radius } from '@/theme/tokens';
+import { palette, radius } from '@/theme/tokens';
+import { useOnHero } from './Aurora';
 import { Icon, type IconName } from './Icon';
 import { ScalePressable } from './Pressable';
 import { Text } from './Text';
@@ -9,7 +10,7 @@ import { Text } from './Text';
 export interface ButtonProps {
   label: string;
   onPress?: () => void;
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'lime';
   icon?: IconName;
   loading?: boolean;
   disabled?: boolean;
@@ -19,10 +20,10 @@ export interface ButtonProps {
 }
 
 export function Button({ label, onPress, variant = 'primary', icon, loading, disabled, size = 'md', style, full }: ButtonProps) {
-  const { colors, isDark } = useAppTheme();
-  const height = size === 'lg' ? 56 : 48;
+  const { colors } = useAppTheme();
+  const height = size === 'lg' ? 60 : 50;
   const fg =
-    variant === 'primary' ? '#FFFFFF' : variant === 'danger' ? colors.danger : variant === 'ghost' ? colors.primaryText : colors.text;
+    variant === 'primary' ? '#FFFFFF' : variant === 'lime' ? palette.ink : variant === 'danger' ? colors.danger : variant === 'ghost' ? colors.primaryText : colors.text;
   const content = (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height, paddingHorizontal: 20 }}>
       {loading ? <ActivityIndicator color={fg} /> : icon ? <Icon name={icon} size={19} color={fg} /> : null}
@@ -32,7 +33,7 @@ export function Button({ label, onPress, variant = 'primary', icon, loading, dis
     </View>
   );
   const shell: ViewStyle = {
-    borderRadius: radius.lg,
+    borderRadius: radius.pill,
     overflow: 'hidden',
     opacity: disabled ? 0.5 : 1,
     alignSelf: full ? 'stretch' : 'auto',
@@ -45,27 +46,21 @@ export function Button({ label, onPress, variant = 'primary', icon, loading, dis
       style={[
         shell,
         variant === 'primary' && {
-          shadowColor: colors.primary,
-          shadowOpacity: isDark ? 0 : 0.2,
-          shadowRadius: 8,
-          shadowOffset: { width: 0, height: 3 },
-          elevation: 2,
+          boxShadow: '0px 8px 20px rgba(107, 70, 255, 0.32)',
           overflow: 'visible',
         },
         style,
       ]}
     >
       {variant === 'primary' ? (
-        <LinearGradient colors={colors.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: radius.lg }}>
+        <LinearGradient colors={colors.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: radius.pill }}>
           {content}
         </LinearGradient>
       ) : (
         <View
           style={{
-            borderRadius: radius.lg,
-            backgroundColor: variant === 'secondary' ? colors.card : variant === 'danger' ? colors.dangerSoft : 'transparent',
-            borderWidth: variant === 'secondary' ? 1 : 0,
-            borderColor: colors.borderStrong,
+            borderRadius: radius.pill,
+            backgroundColor: variant === 'secondary' ? colors.cardMuted : variant === 'lime' ? palette.lime : variant === 'danger' ? colors.dangerSoft : 'transparent',
           }}
         >
           {content}
@@ -80,7 +75,7 @@ export function IconButton({
   onPress,
   label,
   tone = 'default',
-  size = 42,
+  size = 46,
 }: {
   icon: IconName;
   onPress?: () => void;
@@ -89,23 +84,24 @@ export function IconButton({
   size?: number;
 }) {
   const { colors } = useAppTheme();
+  const glass = useOnHero();
   return (
     <ScalePressable
       onPress={onPress}
+      scaleTo={0.88}
       accessibilityLabel={label}
       hitSlop={6}
       style={{
         width: size,
         height: size,
-        borderRadius: radius.md,
+        borderRadius: size / 2,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: tone === 'primary' ? colors.primarySoft : colors.card,
-        borderWidth: tone === 'primary' ? 0 : 1,
-        borderColor: colors.border,
+        backgroundColor: glass ? 'rgba(255,255,255,0.16)' : tone === 'primary' ? colors.primary : colors.card,
+        boxShadow: glass || tone === 'primary' ? undefined : colors.shadow,
       }}
     >
-      <Icon name={icon} size={20} color={tone === 'primary' ? colors.primaryText : colors.text} />
+      <Icon name={icon} size={20} color={glass || tone === 'primary' ? '#FFFFFF' : colors.text} />
     </ScalePressable>
   );
 }

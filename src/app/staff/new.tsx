@@ -91,7 +91,7 @@ export default function NewStaff() {
         })}
       </View>
       {error ? (
-        <View style={{ flexDirection: 'row', gap: 8, backgroundColor: colors.dangerSoft, padding: 12, borderRadius: 14 }}>
+        <View style={{ flexDirection: 'row', gap: 8, backgroundColor: colors.dangerSoft, padding: 12, borderRadius: 18 }}>
           <Icon name="alert-circle-outline" size={18} color={colors.danger} />
           <Text variant="caption" color={colors.danger} style={{ flex: 1 }}>
             {error}

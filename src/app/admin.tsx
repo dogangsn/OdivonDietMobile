@@ -1,11 +1,22 @@
 import { router } from 'expo-router';
+import { useEffect } from 'react';
 import { View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
 import { useAdminSummary } from '@/features/queries';
 import { useAppTheme } from '@/theme/theme';
 import { Avatar, Card, KpiCard, ProgressBar, ProgressRing, Screen, SectionHeader, Skeleton, Text } from '@/ui';
 
 const MONTHS = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+
+/** Chart column that grows into place, left to right. */
+function Column({ height, index, color }: { height: number; index: number; color: string }) {
+  const grown = useSharedValue(0);
+  useEffect(() => {
+    grown.set(withDelay(300 + index * 80, withSpring(height, { damping: 13, stiffness: 120 })));
+  }, [grown, height, index]);
+  const animated = useAnimatedStyle(() => ({ height: Math.max(0, grown.get()) }));
+  return <Animated.View style={[{ width: '100%', borderRadius: 14, backgroundColor: color }, animated]} />;
+}
 
 export default function Admin() {
   const { colors } = useAppTheme();
@@ -13,8 +24,8 @@ export default function Admin() {
   if (isLoading || !data)
     return (
       <Screen back title="Klinik özeti">
-        <Skeleton height={120} radius={20} />
-        <Skeleton height={200} radius={20} />
+        <Skeleton height={120} radius={28} />
+        <Skeleton height={200} radius={28} />
       </Screen>
     );
   const maxMonth = Math.max(1, ...data.newClientsByMonth.map((m) => m.count));
@@ -28,12 +39,12 @@ export default function Admin() {
         <KpiCard compact label="Danışan" value={total} icon="people-outline" tone="primary" footnote={`${data.clientsByStatus.active} aktif`} />
       </View>
       <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-        <ProgressRing value={data.completionRatePct} size={76} />
+        <ProgressRing value={data.completionRatePct} size={96} />
         <View style={{ flex: 1, gap: 4 }}>
-          <Text variant="overline" tone="muted">
-            Görüşme tamamlama oranı
+          <Text variant="heading">Görüşme tamamlama</Text>
+          <Text variant="caption" tone="muted">
+            Planlanan görüşmelerin yapılma oranı
           </Text>
-          <Text variant="heading">Planlanan görüşmelerin yapılma oranı</Text>
         </View>
       </Card>
 
@@ -47,11 +58,7 @@ export default function Admin() {
                 <Text variant="caption" weight="bold" color={last ? colors.primaryText : colors.textMuted}>
                   {m.count}
                 </Text>
-                {last ? (
-                  <LinearGradient colors={colors.gradient} style={{ width: '100%', height: Math.max(8, (m.count / maxMonth) * 100), borderRadius: 10 }} />
-                ) : (
-                  <View style={{ width: '100%', height: Math.max(8, (m.count / maxMonth) * 100), borderRadius: 10, backgroundColor: colors.primarySoft }} />
-                )}
+                <Column height={Math.max(12, (m.count / maxMonth) * 100)} index={i} color={last ? colors.primary : colors.primarySoft} />
                 <Text variant="caption" tone="subtle" style={{ fontSize: 11 }}>
                   {MONTHS[Number(m.month.slice(5, 7)) - 1]}
                 </Text>
@@ -76,7 +83,7 @@ export default function Admin() {
                 </Text>
               </View>
             </View>
-            <ProgressBar value={(s.consultationsLast30Days / maxLoad) * 100} tone="primary" height={6} />
+            <ProgressBar value={(s.consultationsLast30Days / maxLoad) * 100} tone="primary" />
           </View>
         ))}
       </Card>

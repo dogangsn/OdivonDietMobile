@@ -8,7 +8,8 @@ import { useMemberMe, useMemberPlans, useSendMemberMessage } from '@/features/me
 import { itemAmount } from '@/features/PlanCard';
 import { dayMonth } from '@/lib/format';
 import { useAppTheme } from '@/theme/theme';
-import { Card, EmptyState, ErrorState, HeroPanel, Icon, IconButton, MacroBar, ScalePressable, Screen, Segmented, Skeleton, Text } from '@/ui';
+import { palette } from '@/theme/tokens';
+import { Card, EmptyState, CountUp, ErrorState, Icon, MacroBar, Pop, ProgressRing, Rise, ScalePressable, Screen, Segmented, Skeleton, Text } from '@/ui';
 
 const DAYS = 7;
 /** Includes the food, so a swap no longer applies once the dietitian edits that line. */
@@ -37,6 +38,7 @@ export default function MemberPlan() {
     return { meal: { ...meal, items, kcal: items.reduce((sum, i) => sum + i.kcal, 0) || meal.kcal }, index };
   });
   const sorted = [...meals].sort((a, b) => a.meal.time.localeCompare(b.meal.time));
+  const eaten = meals.filter((m) => habits.completedMeals.includes(m.index)).length;
   const hasItems = meals.some((m) => m.meal.items?.length);
 
   const swap = (mealIndex: number, itemIndex: number, eq: EquivalentFood) => {
@@ -62,7 +64,23 @@ export default function MemberPlan() {
   return (
     <Screen
       tabBar
-      title="Beslenme planım"
+      title={plan?.title ?? 'Beslenme planım'}
+      subtitle={plan ? `${dayMonth(plan.startDate)} – ${dayMonth(plan.endDate)}${plan.status === 'completed' ? ', tamamlandı' : ''}` : undefined}
+      hero={
+        plan ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+            <View style={{ flex: 1 }}>
+              <CountUp value={plan.kcal} format={(v) => Math.round(v).toLocaleString('tr-TR')} variant="metric" color="#FFFFFF" style={{ fontSize: 56, lineHeight: 64 }} />
+              <Text variant="bodyStrong" color="rgba(255,255,255,0.85)">
+                günlük kcal hedefi
+              </Text>
+            </View>
+            <ProgressRing onNavy value={meals.length ? Math.round((eaten / meals.length) * 100) : 0} label={`${eaten}/${meals.length}`} size={108} />
+          </View>
+        ) : plans.isLoading ? (
+          <Skeleton height={96} radius={24} />
+        ) : undefined
+      }
       refreshing={plans.isRefetching}
       onRefresh={() => {
         plans.refetch();
@@ -71,8 +89,8 @@ export default function MemberPlan() {
     >
       {plans.isLoading ? (
         <>
-          <Skeleton height={150} radius={20} />
-          <Skeleton height={130} radius={20} />
+          <Skeleton height={150} radius={28} />
+          <Skeleton height={130} radius={28} />
         </>
       ) : plans.isError ? (
         <ErrorState error={plans.error} onRetry={plans.refetch} />
@@ -80,20 +98,6 @@ export default function MemberPlan() {
         <EmptyState icon="restaurant-outline" title="Henüz planınız yok" body="Diyetisyeniniz planınızı hazırladığında burada görünecek." />
       ) : (
         <>
-          <HeroPanel>
-            <View style={{ gap: 2 }}>
-              <Text variant="heading" color="#FFFFFF">
-                {plan.title}
-              </Text>
-              <Text variant="caption" color="rgba(255,255,255,0.75)">
-                {dayMonth(plan.startDate)} – {dayMonth(plan.endDate)}
-                {plan.status === 'completed' ? ', tamamlandı' : ''}
-              </Text>
-            </View>
-            <Text variant="metric" color="#FFFFFF">
-              {plan.kcal.toLocaleString('tr-TR')} kcal
-            </Text>
-          </HeroPanel>
           <Card style={{ gap: 12 }}>
             <MacroBar protein={plan.proteinPct} carb={plan.carbPct} fat={plan.fatPct} />
             {plan.notes ? <Text>{plan.notes}</Text> : null}
@@ -142,6 +146,7 @@ function MealCard({
   onSwap: (item: number, eq: EquivalentFood) => void;
   onUndo: (item: number) => void;
 }) {
+  const { colors } = useAppTheme();
   const [open, setOpen] = useState<number | null>(null);
   return (
     <Card style={{ gap: 10 }}>
@@ -150,9 +155,20 @@ function MealCard({
           <Text variant="caption" tone="muted">
             {meal.time}, {meal.kcal} kcal
           </Text>
-          <Text variant="heading">{meal.name}</Text>
+          <Text variant="title">{meal.name}</Text>
         </View>
-        <IconButton icon={done ? 'checkmark-circle' : 'checkmark'} tone={done ? 'primary' : undefined} label={done ? `${meal.name} yendi, geri al` : `${meal.name} öğününü yedim`} onPress={onToggle} />
+        <ScalePressable
+          onPress={onToggle}
+          scaleTo={0.8}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: done }}
+          accessibilityLabel={`${meal.name} öğününü yedim`}
+          style={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: done ? palette.lime : colors.cardMuted }}
+        >
+          <Pop key={String(done)}>
+            <Icon name="checkmark" size={26} color={done ? palette.ink : colors.textMuted} />
+          </Pop>
+        </ScalePressable>
       </View>
       {meal.items?.map((item, i) => (
         <PlanItem
@@ -222,7 +238,8 @@ function PlanItem({
         ) : null}
       </View>
       {open && !swapped ? (
-        <View style={{ backgroundColor: colors.cardMuted, borderRadius: 12, paddingHorizontal: 12 }}>
+        <Rise distance={12}>
+        <View style={{ backgroundColor: colors.cardMuted, borderRadius: 20, paddingHorizontal: 16 }}>
           {options.map((eq, i) => (
             <ScalePressable key={eq.food.id} onPress={() => onSwap(eq)} accessibilityLabel={`${eq.food.name} seç, ${eq.kcal} kalori`}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderTopColor: colors.border }}>
@@ -240,6 +257,7 @@ function PlanItem({
             Seçiminiz diyetisyeninize mesajla bildirilir.
           </Text>
         </View>
+        </Rise>
       ) : null}
     </View>
   );

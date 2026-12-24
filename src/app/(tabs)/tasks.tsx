@@ -4,7 +4,8 @@ import { View } from 'react-native';
 import { useRequests, useTasks, useToggleTask, useUpdateRequest } from '@/features/queries';
 import { ago, dayMonth, REQUEST_STATUS, REQUEST_TYPE, TASK_CATEGORY } from '@/lib/format';
 import { useAppTheme } from '@/theme/theme';
-import { Avatar, Button, Card, EmptyState, Icon, IconTile, Pill, ScalePressable, Screen, Segmented, Skeleton, Text } from '@/ui';
+import { palette } from '@/theme/tokens';
+import { Avatar, Button, Card, EmptyState, Icon, IconTile, Pill, Pop, ScalePressable, Screen, Segmented, Skeleton, Text } from '@/ui';
 
 export default function Work() {
   const [tab, setTab] = useState<'requests' | 'tasks'>('requests');
@@ -40,7 +41,7 @@ function Requests() {
   const { colors } = useAppTheme();
   const { data, isLoading } = useRequests();
   const update = useUpdateRequest();
-  if (isLoading) return <Skeleton height={140} radius={20} />;
+  if (isLoading) return <Skeleton height={140} radius={28} />;
   if (!data?.length) return <EmptyState icon="mail-open-outline" title="Talep yok" body="Danışanlarınız portaldan talep gönderdiğinde burada görünür." />;
   return (
     <>
@@ -63,7 +64,7 @@ function Requests() {
             </View>
             {r.detail ? <Text tone="muted">{r.detail}</Text> : null}
             {r.preferredDate ? (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.infoSoft, padding: 10, borderRadius: 14 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.infoSoft, padding: 10, borderRadius: 18 }}>
                 <Icon name="time-outline" size={16} color={colors.info} />
                 <Text variant="caption" color={colors.info} weight="semibold">
                   Tercih: {dayMonth(r.preferredDate)} {r.preferredTime ?? ''}
@@ -100,7 +101,7 @@ function Tasks() {
   const { colors } = useAppTheme();
   const { data, isLoading } = useTasks();
   const toggle = useToggleTask();
-  if (isLoading) return <Skeleton height={140} radius={20} />;
+  if (isLoading) return <Skeleton height={140} radius={28} />;
   if (!data?.length) return <EmptyState icon="checkbox-outline" title="Görev yok" body="Danışan detayından görev verebilirsiniz." />;
   const sorted = [...data].sort((a, b) => (a.status === b.status ? 0 : a.status === 'open' ? -1 : 1));
   return (
@@ -115,9 +116,13 @@ function Tasks() {
               accessibilityRole="checkbox"
               accessibilityState={{ checked: done }}
               accessibilityLabel={t.title}
-              style={{ width: 28, height: 28, borderRadius: 10, borderWidth: 2, borderColor: done ? colors.positive : colors.borderStrong, backgroundColor: done ? colors.positive : 'transparent', alignItems: 'center', justifyContent: 'center' }}
+              style={{ width: 32, height: 32, borderRadius: 16, borderWidth: 2, borderColor: done ? palette.lime : colors.borderStrong, backgroundColor: done ? palette.lime : 'transparent', alignItems: 'center', justifyContent: 'center' }}
             >
-              {done ? <Icon name="checkmark" size={17} color="#FFFFFF" /> : null}
+              {done ? (
+                <Pop>
+                  <Icon name="checkmark" size={18} color={palette.ink} />
+                </Pop>
+              ) : null}
             </ScalePressable>
             <View style={{ flex: 1, gap: 2 }}>
               <Text variant="bodyStrong" style={done ? { textDecorationLine: 'line-through', color: colors.textSubtle } : undefined} numberOfLines={1}>

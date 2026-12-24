@@ -49,7 +49,7 @@ export default function ClientLabs() {
       right={can('dietClinical', 'create') ? <IconButton icon="add" label="Tahlil ekle" tone="primary" onPress={add} /> : null}
     >
       {library.isLoading ? (
-        <Skeleton height={260} radius={20} />
+        <Skeleton height={260} radius={28} />
       ) : library.isError ? (
         <ErrorState error={library.error} onRetry={library.refetch} />
       ) : !latest ? (

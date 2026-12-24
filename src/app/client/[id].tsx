@@ -5,13 +5,15 @@ import { PlanCard } from '@/features/PlanCard';
 import { useCan, useClientOverview } from '@/features/queries';
 import { adherenceLabel, bmi, bmiLabel, CHANNEL, dayMonth, kg, PROGRAM_LABELS, time } from '@/lib/format';
 import { useAppTheme } from '@/theme/theme';
+import { palette, tiles } from '@/theme/tokens';
 import type { IconName } from '@/ui/Icon';
 import {
   Button,
   Card,
   EmptyState,
   ErrorState,
-  HeroPanel,
+  CountUp,
+  Glass,
   Icon,
   IconButton,
   IconTile,
@@ -24,23 +26,25 @@ import {
   Skeleton,
   Text,
   TrendChart,
+  type TileColor,
 } from '@/ui';
 
-function Action({ icon, label, onPress, badge }: { icon: IconName; label: string; onPress: () => void; badge?: number }) {
+function Action({ icon, label, color, onPress, badge }: { icon: IconName; label: string; color: TileColor; onPress: () => void; badge?: number }) {
   const { colors } = useAppTheme();
+  const [bg, fg] = tiles[color];
   return (
-    <ScalePressable onPress={onPress} accessibilityLabel={label} style={{ flex: 1, alignItems: 'center', gap: 8 }}>
-      <View style={{ width: 52, height: 48, borderRadius: 14, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={icon} size={24} color={colors.primaryText} />
+    <ScalePressable onPress={onPress} scaleTo={0.9} accessibilityLabel={label} style={{ flex: 1, alignItems: 'center', gap: 8 }}>
+      <View style={{ width: 62, height: 62, borderRadius: 31, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={icon} size={26} color={fg} />
         {badge ? (
-          <View style={{ position: 'absolute', top: -4, right: -4, minWidth: 20, height: 20, borderRadius: 10, backgroundColor: colors.danger, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.bg }}>
-            <Text color="#FFF" weight="bold" style={{ fontSize: 10, lineHeight: 12 }}>
+          <View style={{ position: 'absolute', top: -2, right: -2, minWidth: 22, height: 22, paddingHorizontal: 5, borderRadius: 11, backgroundColor: colors.text, alignItems: 'center', justifyContent: 'center' }}>
+            <Text color={colors.bg} weight="bold" style={{ fontSize: 11, lineHeight: 14 }}>
               {badge}
             </Text>
           </View>
         ) : null}
       </View>
-      <Text variant="caption" weight="semibold" align="center">
+      <Text variant="caption" weight="bold" align="center">
         {label}
       </Text>
     </ScalePressable>
@@ -61,9 +65,9 @@ export default function ClientDetail() {
   if (isLoading || !data)
     return (
       <Screen back>
-        <Skeleton height={180} radius={20} />
-        <Skeleton height={80} radius={20} />
-        <Skeleton height={200} radius={20} />
+        <Skeleton height={180} radius={28} />
+        <Skeleton height={80} radius={28} />
+        <Skeleton height={200} radius={28} />
       </Screen>
     );
 
@@ -77,59 +81,60 @@ export default function ClientDetail() {
   return (
     <Screen
       back
+      title={name}
+      subtitle={`${PROGRAM_LABELS[c.program]}${c.status === 'paused' ? ', duraklatıldı' : c.status === 'archived' ? ', arşivde' : ''}`}
       refreshing={isRefetching}
       onRefresh={refetch}
-      right={c.phone ? <IconButton icon="call-outline" label="Ara" onPress={() => Linking.openURL(`tel:${c.phone.replace(/\s/g, '')}`)} /> : null}
-    >
-      <HeroPanel ring={250}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <View style={{ flex: 1, gap: 4 }}>
-            <Text variant="title" color="#FFFFFF" style={{ fontSize: 23, lineHeight: 29 }} accessibilityRole="header">
-              {name}
-            </Text>
-            <Text variant="caption" color="rgba(255,255,255,0.8)">
-              {PROGRAM_LABELS[c.program]}
-              {c.status === 'paused' ? ', duraklatıldı' : c.status === 'archived' ? ', arşivde' : ''}
-            </Text>
-          </View>
-          <ProgressRing onNavy value={c.goalProgressPct ?? 0} size={78} />
-        </View>
-        <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.14)', paddingTop: 14 }}>
-          {[
-            { label: 'Güncel', value: `${kg(c.currentWeightKg)} kg`, sub: `${diff > 0 ? '+' : ''}${kg(diff)} kg` },
-            { label: 'Hedef', value: `${kg(c.targetWeightKg)} kg`, sub: `başlangıç ${kg(c.startWeightKg)}` },
-            { label: 'BKİ', value: b.toLocaleString('tr-TR'), sub: bl.label },
-          ].map((s) => (
-            <View key={s.label} style={{ flex: 1, gap: 1 }}>
-              <Text variant="caption" color="rgba(255,255,255,0.7)">
-                {s.label}
+      right={c.phone ? <IconButton icon="call" label="Ara" onPress={() => Linking.openURL(`tel:${c.phone.replace(/\s/g, '')}`)} /> : null}
+      hero={
+        <>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 20 }}>
+            <ProgressRing onNavy value={c.goalProgressPct ?? 0} size={124} />
+            <View style={{ flex: 1 }}>
+              <Text variant="caption" weight="semibold" color="rgba(255,255,255,0.8)">
+                Güncel kilo
               </Text>
-              <Text variant="heading" color="#FFFFFF" style={{ fontSize: 18 }}>
-                {s.value}
-              </Text>
-              <Text variant="caption" color="rgba(255,255,255,0.8)" style={{ fontSize: 12 }}>
-                {s.sub}
+              <CountUp value={c.currentWeightKg} format={kg} variant="metric" color="#FFFFFF" style={{ fontSize: 50, lineHeight: 57 }} />
+              <Text variant="bodyStrong" weight="bold" color={palette.lime}>
+                {diff > 0 ? '+' : ''}
+                {kg(diff)} kg
               </Text>
             </View>
-          ))}
-        </View>
-      </HeroPanel>
-
+          </View>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            {[
+              { label: 'Hedef', value: kg(c.targetWeightKg) },
+              { label: 'Başlangıç', value: kg(c.startWeightKg) },
+              { label: `BKİ, ${bl.label.toLocaleLowerCase('tr')}`, value: b.toLocaleString('tr-TR') },
+            ].map((s) => (
+              <Glass key={s.label} style={{ flex: 1, paddingHorizontal: 12, paddingVertical: 12, borderRadius: 20 }}>
+                <Text variant="title" color="#FFFFFF">
+                  {s.value}
+                </Text>
+                <Text variant="caption" color="rgba(255,255,255,0.85)" style={{ fontSize: 12 }}>
+                  {s.label}
+                </Text>
+              </Glass>
+            ))}
+          </View>
+        </>
+      }
+    >
       <View style={{ flexDirection: 'row', paddingVertical: 4 }}>
-        <Action icon="scale-outline" label="Ölçüm ekle" onPress={() => router.push(`/measure/${c.id}`)} />
-        <Action icon="chatbubbles-outline" label="Mesaj" badge={data.unreadMessages} onPress={() => router.push(`/chat/${c.id}`)} />
-        <Action icon="checkbox-outline" label="Görev ver" onPress={() => router.push({ pathname: '/task/new', params: { clientId: c.id } })} />
-        <Action icon="calendar-outline" label="Görüşme" onPress={() => router.push({ pathname: '/consultation/new', params: { clientId: c.id } })} />
+        <Action icon="scale" color="violet" label="Ölçüm ekle" onPress={() => router.push(`/measure/${c.id}`)} />
+        <Action icon="chatbubbles" color="lime" label="Mesaj" badge={data.unreadMessages} onPress={() => router.push(`/chat/${c.id}`)} />
+        <Action icon="checkbox" color="peach" label="Görev ver" onPress={() => router.push({ pathname: '/task/new', params: { clientId: c.id } })} />
+        <Action icon="calendar" color="sky" label="Görüşme" onPress={() => router.push({ pathname: '/consultation/new', params: { clientId: c.id } })} />
       </View>
 
       <SectionHeader title="Kilo grafiği" />
       <Card style={{ gap: 12 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <View>
-            <Text variant="overline" tone="muted">
+            <Text variant="caption" tone="muted">
               Son {data.measurements.length} ölçüm
             </Text>
-            <Text variant="heading" style={{ marginTop: 2 }}>
+            <Text variant="title" style={{ marginTop: 2 }}>
               {diff <= 0 ? `${kg(Math.abs(diff))} kg verdi` : `${kg(diff)} kg aldı`}
             </Text>
           </View>

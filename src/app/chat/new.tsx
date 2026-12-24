@@ -17,7 +17,7 @@ export default function NewMessage() {
     <ModalScreen title="Yeni mesaj" subtitle="Mesaj göndermek istediğiniz danışanı seçin.">
       <Input icon="search" placeholder="İsim veya telefon ara" value={search} onChangeText={setSearch} autoCorrect={false} autoFocus />
       {isLoading ? (
-        [0, 1, 2].map((i) => <Skeleton key={i} height={64} radius={20} />)
+        [0, 1, 2].map((i) => <Skeleton key={i} height={64} radius={28} />)
       ) : data && data.length ? (
         <Card padded={false} style={{ paddingVertical: 4 }}>
           {data.map((c, i) => (

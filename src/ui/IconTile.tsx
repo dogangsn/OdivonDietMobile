@@ -12,7 +12,7 @@ export function IconTile({ name, tone = 'primary', size = 44 }: { name: IconName
       style={{
         width: size,
         height: size,
-        borderRadius: size * 0.32,
+        borderRadius: size / 2,
         backgroundColor: t.bg,
         alignItems: 'center',
         justifyContent: 'center',

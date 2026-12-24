@@ -47,7 +47,7 @@ export default function AddMeasurement() {
       footer={<Button label="Ölçümü kaydet" icon="checkmark" size="lg" full loading={save.isPending} onPress={submit} />}
     >
       <Card style={{ alignItems: 'center', gap: 14, paddingVertical: 26 }}>
-        <Text variant="overline" tone="muted">
+        <Text variant="bodyStrong" tone="muted">
           Kilo
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
@@ -64,7 +64,7 @@ export default function AddMeasurement() {
               keyboardType="decimal-pad"
               selectTextOnFocus
               accessibilityLabel="Kilo"
-              style={{ fontFamily: font.extrabold, fontSize: 56, color: colors.text, width: 150, textAlign: 'center', letterSpacing: -2, outlineStyle: 'none' } as object}
+              style={{ fontFamily: font.displayHeavy, fontSize: 60, color: colors.text, width: 150, textAlign: 'center', letterSpacing: -2, outlineStyle: 'none' } as object}
             />
             <Text variant="heading" tone="subtle">
               kg
@@ -80,7 +80,7 @@ export default function AddMeasurement() {
         </View>
         <View style={{ flexDirection: 'row', gap: 8 }}>
           {[-1, -0.5, 0.5, 1].map((d) => (
-            <ScalePressable key={d} onPress={() => step(d)} accessibilityLabel={`${d} kg`} style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: colors.border }}>
+            <ScalePressable key={d} onPress={() => step(d)} accessibilityLabel={`${d} kg`} style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: colors.cardMuted }}>
               <Text variant="caption" weight="bold" tone="muted">
                 {d > 0 ? '+' : ''}
                 {String(d).replace('.', ',')}

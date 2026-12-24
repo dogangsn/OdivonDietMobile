@@ -2,7 +2,6 @@ import { router } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { View } from 'react-native';
 import { useAppTheme } from '@/theme/theme';
-import { radius } from '@/theme/tokens';
 import { Icon } from '@/ui/Icon';
 import { ScalePressable } from '@/ui/Pressable';
 import { useConversations, useTasks } from './queries';
@@ -25,8 +24,8 @@ export function TabBar(props: BottomTabBarProps) {
       tabs={TABS}
       badges={{ messages: unread, tasks: openTasks }}
       center={
-        <ScalePressable onPress={() => router.push('/quick')} accessibilityLabel="Hızlı ekle" scaleTo={0.92}>
-          <View style={{ width: 52, height: 46, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary }}>
+        <ScalePressable onPress={() => router.push('/quick')} accessibilityLabel="Hızlı ekle" scaleTo={0.85}>
+          <View style={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary }}>
             <Icon name="add" size={28} color="#FFFFFF" />
           </View>
         </ScalePressable>

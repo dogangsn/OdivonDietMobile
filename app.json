@@ -3,7 +3,7 @@
     "name": "OdivonDiet",
     "slug": "odivon-diet",
     "scheme": "odivon",
-    "version": "1.0.8",
+    "version": "1.0.9",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -13,11 +13,11 @@
       "infoPlist": {
         "NSFaceIDUsageDescription": "OdivonDiet, danışan verilerinizi korumak için Face ID kullanır."
       },
-      "buildNumber": "8"
+      "buildNumber": "9"
     },
     "android": {
       "package": "com.odivon.diet",
-      "versionCode": 8,
+      "versionCode": 9,
       "adaptiveIcon": {
         "backgroundColor": "#101828",
         "foregroundImage": "./assets/android-icon-foreground.png",

@@ -1,6 +1,7 @@
 import * as Haptics from 'expo-haptics';
-import { useRef, type ReactNode } from 'react';
-import { Animated, Platform, Pressable as RNPressable, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
+import type { ReactNode } from 'react';
+import { Platform, Pressable as RNPressable, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
 const AnimatedPressable = Animated.createAnimatedComponent(RNPressable);
 
@@ -11,21 +12,20 @@ export interface ScalePressableProps extends Omit<PressableProps, 'style' | 'chi
   haptic?: boolean;
 }
 
-/** Pressable that gently shrinks while pressed and gives light haptic feedback. */
-export function ScalePressable({ style, children, scaleTo = 0.97, haptic = true, onPress, ...rest }: ScalePressableProps) {
-  const scale = useRef(new Animated.Value(1)).current;
-  const animate = (to: number) =>
-    Animated.spring(scale, { toValue: to, useNativeDriver: Platform.OS !== 'web', speed: 40, bounciness: 6 }).start();
+/** Pressable that shrinks while pressed, springs back and gives light haptic feedback. */
+export function ScalePressable({ style, children, scaleTo = 0.95, haptic = true, onPress, ...rest }: ScalePressableProps) {
+  const scale = useSharedValue(1);
+  const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
   return (
     <AnimatedPressable
       accessibilityRole="button"
-      onPressIn={() => animate(scaleTo)}
-      onPressOut={() => animate(1)}
+      onPressIn={() => scale.set(withSpring(scaleTo, { damping: 20, stiffness: 500 }))}
+      onPressOut={() => scale.set(withSpring(1, { damping: 9, stiffness: 260 }))}
       onPress={(event) => {
         if (haptic && Platform.OS !== 'web') Haptics.selectionAsync().catch(() => undefined);
         onPress?.(event);
       }}
-      style={[style, { transform: [{ scale }] }]}
+      style={[style, animated]}
       {...rest}
     >
       {children}

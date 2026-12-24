@@ -24,9 +24,9 @@ export function ListRow({ leading, title, subtitle, trailing, onPress, chevron =
         flexDirection: 'row',
         alignItems: 'center',
         gap: 12,
-        paddingVertical: 12,
+        paddingVertical: 13,
         paddingHorizontal: highlight ? 12 : 0,
-        borderRadius: highlight ? 18 : 0,
+        borderRadius: highlight ? 22 : 0,
         backgroundColor: highlight ? colors.positiveSoft : 'transparent',
         borderWidth: highlight ? 1 : 0,
         borderColor: highlight ? colors.positive + '55' : 'transparent',
@@ -51,7 +51,7 @@ export function ListRow({ leading, title, subtitle, trailing, onPress, chevron =
   );
   if (!onPress) return body;
   return (
-    <ScalePressable onPress={onPress} scaleTo={0.985} accessibilityLabel={title}>
+    <ScalePressable onPress={onPress} scaleTo={0.97} accessibilityLabel={title}>
       {body}
     </ScalePressable>
   );

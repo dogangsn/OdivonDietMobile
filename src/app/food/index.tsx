@@ -32,7 +32,7 @@ export default function Foods() {
       <Input icon="search" placeholder="Besin ara" accessibilityLabel="Besin ara" value={query} onChangeText={setQuery} autoCorrect={false} />
       <Chips scroll value={category} options={CATEGORIES} onChange={setCategory} />
       {library.isLoading ? (
-        <Skeleton height={320} radius={20} />
+        <Skeleton height={320} radius={28} />
       ) : library.isError ? (
         <ErrorState error={library.error} onRetry={library.refetch} />
       ) : foods.length ? (

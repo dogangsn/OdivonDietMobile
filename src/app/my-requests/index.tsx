@@ -21,7 +21,7 @@ export default function MyRequests() {
         </View>
       </View>
       {isLoading ? (
-        <Skeleton height={140} radius={20} />
+        <Skeleton height={140} radius={28} />
       ) : isError ? (
         <ErrorState error={error} onRetry={refetch} />
       ) : items.length ? (
@@ -44,7 +44,7 @@ export default function MyRequests() {
             ) : null}
             {r.detail ? <Text>{r.detail}</Text> : null}
             {r.response ? (
-              <View style={{ backgroundColor: colors.primarySoft, borderRadius: 12, padding: 12, gap: 4 }}>
+              <View style={{ backgroundColor: colors.primarySoft, borderRadius: 18, padding: 12, gap: 4 }}>
                 <Text variant="caption" weight="bold" color={colors.primaryText}>
                   Diyetisyeninizin yanıtı
                 </Text>

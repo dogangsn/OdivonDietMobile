@@ -2,9 +2,8 @@ import { router } from 'expo-router';
 import { useDeferredValue, useState } from 'react';
 import { View } from 'react-native';
 import { useClients } from '@/features/queries';
-import { ago, kg, PROGRAM_LABELS } from '@/lib/format';
-import { useAppTheme } from '@/theme/theme';
-import { Avatar, Card, Chips, EmptyState, IconButton, Input, Pill, ProgressBar, Screen, Skeleton, Text } from '@/ui';
+import { kg, PROGRAM_LABELS } from '@/lib/format';
+import { Avatar, Card, Chips, EmptyState, IconButton, Input, Pill, ProgressRing, Screen, Skeleton, Text } from '@/ui';
 
 const FILTERS = [
   { value: '', label: 'Tümü' },
@@ -14,7 +13,6 @@ const FILTERS = [
 ] as const;
 
 export default function Clients() {
-  const { colors } = useAppTheme();
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState<(typeof FILTERS)[number]['value']>('');
   const deferred = useDeferredValue(search);
@@ -30,11 +28,11 @@ export default function Clients() {
       right={<IconButton icon="person-add-outline" label="Yeni danışan" tone="primary" onPress={() => router.push('/client/new')} />}
     >
       <Input icon="search" placeholder="İsim veya telefon ara" value={search} onChangeText={setSearch} autoCorrect={false} clearButtonMode="while-editing" />
-      <Chips value={status} options={FILTERS} onChange={setStatus} />
+      <Chips scroll value={status} options={FILTERS} onChange={setStatus} />
       {isLoading ? (
         <View style={{ gap: 12 }}>
           {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} height={96} radius={20} />
+            <Skeleton key={i} height={128} radius={28} />
           ))}
         </View>
       ) : data && data.length ? (
@@ -43,40 +41,26 @@ export default function Clients() {
           const diff = Math.round((c.currentWeightKg - c.startWeightKg) * 10) / 10;
           return (
             <Card key={c.id} onPress={() => router.push(`/client/${c.id}`)} style={{ gap: 14 }} accessibilityLabel={name}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                <Avatar name={name} size={48} />
-                <View style={{ flex: 1, gap: 3 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+                <Avatar name={name} size={56} />
+                <View style={{ flex: 1, gap: 2 }}>
                   <Text variant="heading" numberOfLines={1}>
                     {name}
                   </Text>
                   <Text variant="caption" tone="muted" numberOfLines={1}>
-                    {PROGRAM_LABELS[c.program]} · Son ölçüm {ago(c.lastMeasuredAt)}
+                    {PROGRAM_LABELS[c.program]}
                   </Text>
                 </View>
-                {c.status !== 'active' ? (
-                  <Pill label={c.status === 'paused' ? 'Duraklatıldı' : 'Arşiv'} tone="neutral" />
-                ) : (
-                  <View style={{ alignItems: 'flex-end' }}>
-                    <Text variant="bodyStrong" weight="extrabold">
-                      {kg(c.currentWeightKg)} <Text variant="caption" tone="subtle">kg</Text>
-                    </Text>
-                    <Text variant="caption" weight="bold" color={diff <= 0 ? colors.positive : colors.info}>
-                      {diff > 0 ? '+' : ''}
-                      {kg(diff)} kg
-                    </Text>
-                  </View>
-                )}
+                {c.status !== 'active' ? <Pill label={c.status === 'paused' ? 'Duraklatıldı' : 'Arşiv'} tone="neutral" /> : <ProgressRing value={c.goalProgressPct ?? 0} size={62} />}
               </View>
-              <View style={{ gap: 6 }}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                  <Text variant="caption" tone="muted">
-                    Hedef {kg(c.targetWeightKg)} kg
-                  </Text>
-                  <Text variant="caption" weight="bold">
-                    %{c.goalProgressPct ?? 0}
-                  </Text>
-                </View>
-                <ProgressBar value={c.goalProgressPct ?? 0} />
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Text variant="title">
+                  {kg(c.currentWeightKg)} <Text variant="caption" tone="muted">kg</Text>
+                </Text>
+                {diff ? <Pill label={`${diff > 0 ? '+' : ''}${kg(diff)} kg`} tone={diff < 0 ? 'positive' : 'info'} /> : null}
+                <Text variant="caption" tone="muted" align="right" style={{ flex: 1 }}>
+                  Hedef {kg(c.targetWeightKg)} kg
+                </Text>
               </View>
             </Card>
           );

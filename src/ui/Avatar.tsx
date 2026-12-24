@@ -32,7 +32,7 @@ export function Avatar({ name, size = 44 }: { name: string; size?: number }) {
   const { isDark } = useAppTheme();
   const tint = TINTS[hash(name) % TINTS.length]!;
   return (
-    <View style={{ width: size, height: size, borderRadius: size * 0.32, backgroundColor: isDark ? tint[2] : tint[0], alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: isDark ? tint[2] : tint[0], alignItems: 'center', justifyContent: 'center' }}>
       <Text color={isDark ? tint[3] : tint[1]} weight="bold" style={{ fontSize: size * 0.35, lineHeight: size * 0.44 }}>
         {initials(name)}
       </Text>

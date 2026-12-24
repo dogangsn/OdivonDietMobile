@@ -82,7 +82,7 @@ export default function ConsentScreen() {
       }
     >
       {form.isLoading ? (
-        <Skeleton height={220} radius={20} />
+        <Skeleton height={220} radius={28} />
       ) : !data ? (
         <Card>
           <Text>Onam formu şu an açılamadı. Lütfen daha sonra tekrar deneyin.</Text>

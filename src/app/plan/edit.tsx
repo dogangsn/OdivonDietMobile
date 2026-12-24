@@ -30,8 +30,8 @@ export default function EditPlan() {
 function Loading() {
   return (
     <ModalScreen title="Plan">
-      <Skeleton height={120} radius={20} />
-      <Skeleton height={220} radius={20} />
+      <Skeleton height={120} radius={28} />
+      <Skeleton height={220} radius={28} />
     </ModalScreen>
   );
 }
@@ -43,7 +43,7 @@ function PickClient({ onPick }: { onPick: (id: string) => void }) {
     <ModalScreen title="Plan hazırla" subtitle="Plan hangi danışan için?">
       <Input icon="search" placeholder="İsim veya telefon ara" accessibilityLabel="Danışan ara" value={search} onChangeText={setSearch} autoCorrect={false} />
       {clients.isError ? <ErrorState error={clients.error} onRetry={clients.refetch} /> : null}
-      {clients.isLoading ? <Skeleton height={240} radius={20} /> : null}
+      {clients.isLoading ? <Skeleton height={240} radius={28} /> : null}
       {clients.data?.length ? (
         <Card style={{ paddingVertical: 4 }}>
           {clients.data.map((c, i) => (
@@ -206,7 +206,7 @@ function Editor({ client, plan }: { client: Client; plan?: Plan }) {
         {library.data
           ? PLAN_PRESETS.map((p) => (
               <ScalePressable key={p.key} onPress={() => applyPreset(p.key)} scaleTo={0.985} accessibilityLabel={`${p.title} şablonunu uygula`}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 14, borderWidth: 1, borderColor: title === p.title ? colors.primary : colors.border, backgroundColor: colors.card, paddingHorizontal: 14, paddingVertical: 10 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 24, borderWidth: 2, borderColor: title === p.title ? colors.primary : colors.card, backgroundColor: colors.card, paddingHorizontal: 16, paddingVertical: 12 }}>
                   <View style={{ flex: 1 }}>
                     <Text variant="bodyStrong">{p.title}</Text>
                     <Text variant="caption" tone="muted">

@@ -1,3 +1,4 @@
+export * from './Aurora';
 export * from './Avatar';
 export * from './Button';
 export * from './Card';
@@ -22,3 +23,6 @@ export * from './ModalScreen';
 export * from './KeyboardSafe';
 export * from './HeroPanel';
 export * from './ErrorState';
+export * from './motion';
+export * from './Tile';
+export * from './Water';

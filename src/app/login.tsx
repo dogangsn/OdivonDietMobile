@@ -1,11 +1,12 @@
 import { Redirect, router } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import { ScrollView, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { firebaseConfigured } from '@/auth/firebase';
 import { useSession } from '@/auth/session';
 import { useAppTheme } from '@/theme/theme';
-import { Button, Card, HeroPanel, Icon, Input, Logo, ScalePressable, Text, KeyboardSafe, useKeyboardHeight } from '@/ui';
+import { Aurora, Button, Icon, Input, Pop, Rise, ScalePressable, Text, TurningO, KeyboardSafe, useKeyboardHeight } from '@/ui';
 
 export default function Login() {
   const { colors } = useAppTheme();
@@ -46,25 +47,30 @@ export default function Login() {
 
   return (
     <KeyboardSafe style={{ flex: 1, backgroundColor: colors.bg }}>
+      <StatusBar style="light" />
+      <Aurora ring={460} />
       <ScrollView ref={scroll} contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled" bounces={false}>
-        <HeroPanel ring={420} style={{ borderRadius: 0, paddingTop: insets.top + 28, paddingHorizontal: 24, paddingBottom: 84 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <Logo size={48} />
-            <Text variant="title" color="#FFFFFF">
+        <View style={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center', paddingTop: insets.top + 36, paddingBottom: 36, paddingHorizontal: 24, gap: 22 }}>
+          <Pop>
+            <TurningO size={148} duration={14000} />
+          </Pop>
+          <Rise index={2} style={{ gap: 8 }}>
+            <Text variant="display" color="#FFFFFF" align="center" style={{ fontSize: 42, lineHeight: 50 }}>
               OdivonDiet
             </Text>
-          </View>
-          <Text variant="display" color="#FFFFFF" style={{ marginTop: 22, fontSize: 32, lineHeight: 38 }}>
-            Danışanlarınız{'\n'}cebinizde.
-          </Text>
-          <Text color="rgba(255,255,255,0.8)">Randevular, beslenme planları, öğün günlüğü ve mesajlar tek uygulamada.</Text>
-        </HeroPanel>
+            <Text color="rgba(255,255,255,0.88)" align="center">
+              Planınız, öğünleriniz ve diyetisyeniniz bir arada.
+            </Text>
+          </Rise>
+        </View>
 
-        <View style={{ paddingHorizontal: 20, marginTop: -56, paddingBottom: insets.bottom + 24, gap: 16 }}>
-          <Card style={{ gap: 14, padding: 22 }}>
+        <Rise index={4} distance={160} style={{ backgroundColor: colors.bg, borderTopLeftRadius: 36, borderTopRightRadius: 36, paddingHorizontal: 24, paddingTop: 28, paddingBottom: insets.bottom + 40, marginBottom: -16 }}>
+          <View style={{ gap: 16 }}>
             <View style={{ gap: 4 }}>
-              <Text variant="title">Tekrar hoş geldiniz</Text>
-              <Text tone="muted">Diyetisyenseniz web paneldeki hesabınızla, danışansanız diyetisyeninizin davet e-postasında belirlediğiniz şifreyle giriş yapın.</Text>
+              <Text variant="title">Giriş yapın</Text>
+              <Text variant="caption" tone="muted">
+                Diyetisyenler web paneldeki hesabını, danışanlar davet e-postasında belirlediği şifreyi kullanır.
+              </Text>
             </View>
             <Input
               label="E-posta"
@@ -96,7 +102,7 @@ export default function Login() {
               }
             />
             {error ? (
-              <View style={{ flexDirection: 'row', gap: 8, backgroundColor: colors.dangerSoft, padding: 12, borderRadius: 14 }}>
+              <View style={{ flexDirection: 'row', gap: 8, backgroundColor: colors.dangerSoft, padding: 12, borderRadius: 18 }}>
                 <Icon name="alert-circle-outline" size={18} color={colors.danger} />
                 <Text variant="caption" color={colors.danger} style={{ flex: 1 }}>
                   {error}
@@ -109,7 +115,7 @@ export default function Login() {
                 Giriş henüz yapılandırılmadı. Lütfen yöneticinize başvurun.
               </Text>
             ) : null}
-          </Card>
+          </View>
 
           <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, marginTop: 4 }}>
             <Icon name="shield-checkmark-outline" size={14} color={colors.textSubtle} />
@@ -117,7 +123,7 @@ export default function Login() {
               Verileriniz KVKK uyumlu olarak şifrelenir
             </Text>
           </View>
-        </View>
+        </Rise>
       </ScrollView>
     </KeyboardSafe>
   );

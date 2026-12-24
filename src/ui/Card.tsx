@@ -16,13 +16,12 @@ export function Card({ padded = true, muted, onPress, style, children, accessibi
   const base: ViewStyle = {
     backgroundColor: muted ? colors.cardMuted : colors.card,
     borderRadius: radius.xl,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: padded ? 16 : 0,
+    boxShadow: muted ? undefined : colors.shadow,
+    padding: padded ? 18 : 0,
   };
   if (onPress)
     return (
-      <ScalePressable onPress={onPress} style={[base, style]} accessibilityLabel={accessibilityLabel} scaleTo={0.985}>
+      <ScalePressable onPress={onPress} style={[base, style]} accessibilityLabel={accessibilityLabel} scaleTo={0.97}>
         {children}
       </ScalePressable>
     );

@@ -10,7 +10,7 @@ export default function MemberLayout() {
   if (!mode) return <Redirect href="/login" />;
   if (mode !== 'member') return <Redirect href="/(tabs)" />;
   return (
-    <Tabs tabBar={(props) => <MemberTabBar {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.bg } }}>
+    <Tabs tabBar={(props) => <MemberTabBar {...props} />} screenOptions={{ headerShown: false, animation: 'shift', sceneStyle: { backgroundColor: colors.bg } }}>
       <Tabs.Screen name="index" />
       <Tabs.Screen name="plan" />
       <Tabs.Screen name="meals" />

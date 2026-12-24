@@ -25,7 +25,7 @@ export default function MealLogs() {
     <Screen back title="Öğün günlüğü" subtitle={clientId ? names.get(clientId) : 'Danışanlarınızın gönderdiği öğünler'} refreshing={logs.isRefetching} onRefresh={logs.refetch}>
       <Segmented value={tab} onChange={setTab} options={[{ value: 'pending', label: 'Bekleyen', count: pending.length }, { value: 'done', label: 'Değerlendirilen' }]} />
       {logs.isLoading ? (
-        [0, 1].map((i) => <Skeleton key={i} height={200} radius={20} />)
+        [0, 1].map((i) => <Skeleton key={i} height={200} radius={28} />)
       ) : logs.isError ? (
         <ErrorState error={logs.error} onRetry={logs.refetch} />
       ) : shown.length ? (

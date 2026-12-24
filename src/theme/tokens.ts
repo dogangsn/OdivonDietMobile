@@ -1,18 +1,22 @@
 /**
- * OdivonDiet design tokens, taken from the app icon: a violet slanted "O" on navy. Navy carries the
- * hero panels, violet marks actions and progress, other hues only carry meaning (good, warning, error).
+ * OdivonDiet design tokens. Violet and the slanted "O" come from the app icon. Lime is the second
+ * voice: it marks where you are and what to do next. Peach and sky colour the large tiles.
  */
 export const palette = {
-  navy: '#101828',
+  ink: '#17122B',
   brand: '#917AFF',
-  indigo: '#6366F1',
-  violet: '#7C3AED',
-  violetDeep: '#5B21B6',
-  emerald: '#10B981',
-  emeraldDeep: '#047857',
-  amber: '#F59E0B',
-  rose: '#F43F5E',
-  sky: '#0EA5E9',
+  violet: '#6B46FF',
+  lime: '#D2FF4D',
+  peach: '#FFB38F',
+  sky: '#9ADCFF',
+} as const;
+
+/** Solid tiles, the same in both themes: [background, text]. */
+export const tiles = {
+  violet: ['#6B46FF', '#FFFFFF'],
+  lime: [palette.lime, palette.ink],
+  peach: [palette.peach, palette.ink],
+  sky: [palette.sky, palette.ink],
 } as const;
 
 export interface ThemeColors {
@@ -38,68 +42,69 @@ export interface ThemeColors {
   infoSoft: string;
   overlay: string;
   tabBar: string;
+  /** `boxShadow` of a card. */
   shadow: string;
   gradient: readonly [string, string];
   heroGradient: readonly [string, string, string];
 }
 
 export const light: ThemeColors = {
-  bg: '#F6F7FA',
+  bg: '#F3F1F9',
   bgElevated: '#FFFFFF',
   card: '#FFFFFF',
-  cardMuted: '#F1F3F8',
-  border: '#E4E8F0',
-  borderStrong: '#CFD6E3',
-  text: '#101828',
-  textMuted: '#526077',
-  textSubtle: '#69758B',
-  primary: '#6D4AFF',
-  primaryText: '#5B32F0',
-  primarySoft: '#EFEBFF',
-  positive: '#059669',
-  positiveSoft: '#E7F8F1',
-  warning: '#B45309',
-  warningSoft: '#FFF5E1',
-  danger: '#E11D48',
-  dangerSoft: '#FFECEF',
-  info: '#0284C7',
-  infoSoft: '#E8F5FD',
-  overlay: 'rgba(15, 23, 42, 0.45)',
-  tabBar: '#FFFFFF',
-  shadow: '#101828',
-  gradient: ['#7A5CFF', '#6D4AFF'],
-  heroGradient: ['#101828', '#141E34', '#1B2444'],
+  cardMuted: '#ECE8F6',
+  border: '#E8E3F3',
+  borderStrong: '#CFC7E4',
+  text: '#17122B',
+  textMuted: '#5A5473',
+  textSubtle: '#6E6788',
+  primary: '#6B46FF',
+  primaryText: '#5A32EE',
+  primarySoft: '#E8E1FF',
+  positive: '#047857',
+  positiveSoft: '#DDF7EA',
+  warning: '#B04A12',
+  warningSoft: '#FFE9DD',
+  danger: '#D6174A',
+  dangerSoft: '#FFE5EB',
+  info: '#0B6FA8',
+  infoSoft: '#DDF2FF',
+  overlay: 'rgba(23, 18, 43, 0.55)',
+  tabBar: palette.ink,
+  shadow: '0px 10px 28px rgba(64, 42, 150, 0.08)',
+  gradient: ['#8263FF', '#6B46FF'],
+  heroGradient: ['#1B1040', '#2D1874', '#4B2AD6'],
 };
 
 export const dark: ThemeColors = {
-  bg: '#0B1120',
-  bgElevated: '#101828',
-  card: '#141D30',
-  cardMuted: '#1C2740',
-  border: '#24314C',
-  borderStrong: '#354566',
-  text: '#F2F4FA',
-  textMuted: '#A6B1C9',
-  textSubtle: '#8794B0',
-  primary: '#7C5CFF',
-  primaryText: '#B3A2FF',
-  primarySoft: '#262350',
-  positive: '#34D399',
-  positiveSoft: '#0F2E26',
-  warning: '#FBBF24',
-  warningSoft: '#33270C',
-  danger: '#FB7185',
-  dangerSoft: '#3A1520',
-  info: '#38BDF8',
-  infoSoft: '#0E2A3B',
-  overlay: 'rgba(0, 0, 0, 0.6)',
-  tabBar: '#101828',
-  shadow: '#000000',
-  gradient: ['#7C5CFF', '#6D4AFF'],
-  heroGradient: ['#17213A', '#1A2544', '#232C56'],
+  bg: '#0D0A19',
+  bgElevated: '#171229',
+  card: '#19142C',
+  cardMuted: '#251E40',
+  border: '#2B2447',
+  borderStrong: '#463C6E',
+  text: '#F6F3FF',
+  textMuted: '#B3ABCF',
+  textSubtle: '#968DB5',
+  primary: '#7B5BFF',
+  primaryText: '#BBA9FF',
+  primarySoft: '#2D2358',
+  positive: '#4ADE9F',
+  positiveSoft: '#12362B',
+  warning: '#FFB38F',
+  warningSoft: '#40241A',
+  danger: '#FF7A97',
+  dangerSoft: '#431A29',
+  info: '#8AD4FF',
+  infoSoft: '#132F45',
+  overlay: 'rgba(5, 3, 12, 0.7)',
+  tabBar: '#251E40',
+  shadow: '0px 0px 0px rgba(0, 0, 0, 0)',
+  gradient: ['#8E72FF', '#6B46FF'],
+  heroGradient: ['#170D38', '#28166A', '#4425C4'],
 };
 
-export const radius = { sm: 8, md: 12, lg: 14, xl: 20, pill: 999 } as const;
+export const radius = { sm: 10, md: 16, lg: 20, xl: 28, pill: 999 } as const;
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28 } as const;
 
 export const font = {
@@ -108,6 +113,8 @@ export const font = {
   semibold: 'PlusJakartaSans_600SemiBold',
   bold: 'PlusJakartaSans_700Bold',
   extrabold: 'PlusJakartaSans_800ExtraBold',
+  display: 'BricolageGrotesque_700Bold',
+  displayHeavy: 'BricolageGrotesque_800ExtraBold',
 } as const;
 
 export type Tone = 'primary' | 'positive' | 'warning' | 'danger' | 'info' | 'neutral';

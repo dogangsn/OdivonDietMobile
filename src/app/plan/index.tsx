@@ -37,7 +37,7 @@ export default function Plans() {
         <Segmented value={status} onChange={setStatus} options={(Object.keys(STATUS) as Plan['status'][]).map((value) => ({ value, label: STATUS[value].label, count: all.filter((p) => p.status === value).length }))} />
       )}
       {plans.isLoading ? (
-        [0, 1, 2].map((i) => <Skeleton key={i} height={120} radius={20} />)
+        [0, 1, 2].map((i) => <Skeleton key={i} height={120} radius={28} />)
       ) : plans.isError ? (
         <ErrorState error={plans.error} onRetry={plans.refetch} />
       ) : shown.length ? (

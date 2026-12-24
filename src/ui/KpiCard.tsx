@@ -1,9 +1,9 @@
 import { View } from 'react-native';
-import { useAppTheme } from '@/theme/theme';
 import type { Tone } from '@/theme/tokens';
 import { Card } from './Card';
 import type { IconName } from './Icon';
 import { IconTile } from './IconTile';
+import { CountUp } from './motion';
 import { Text } from './Text';
 
 /** Web-style KPI card: overline label, big number, pastel icon tile, footnote. */
@@ -26,19 +26,16 @@ export function KpiCard({
   onPress?: () => void;
   compact?: boolean;
 }) {
-  const { colors } = useAppTheme();
   return (
     <Card onPress={onPress} style={{ flex: 1, gap: compact ? 10 : 14 }} accessibilityLabel={`${label}: ${value}`}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
-        <Text variant="overline" tone="muted" style={{ flex: 1 }} numberOfLines={2}>
+        <Text variant="bodyStrong" style={{ flex: 1 }} numberOfLines={2}>
           {label}
         </Text>
         <IconTile name={icon} tone={tone} size={compact ? 36 : 44} />
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
-        <Text variant="metric" style={compact ? { fontSize: 26, lineHeight: 30 } : undefined}>
-          {value}
-        </Text>
+        {typeof value === 'number' ? <CountUp value={value} variant="metric" /> : <Text variant="metric">{value}</Text>}
         {unit ? (
           <Text variant="caption" tone="subtle" weight="bold">
             {unit}
@@ -46,7 +43,7 @@ export function KpiCard({
         ) : null}
       </View>
       {footnote ? (
-        <View style={{ borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 10 }}>
+        <View>
           <Text variant="caption" tone="muted" numberOfLines={1}>
             {footnote}
           </Text>

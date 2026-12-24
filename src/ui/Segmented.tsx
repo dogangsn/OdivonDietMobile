@@ -1,5 +1,8 @@
+import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useAppTheme } from '@/theme/theme';
+import { SPRING } from './motion';
 import { ScalePressable } from './Pressable';
 import { Text } from './Text';
 
@@ -13,8 +16,17 @@ export function Segmented<T extends string>({
   onChange: (value: T) => void;
 }) {
   const { colors } = useAppTheme();
+  const [width, setWidth] = useState(0);
+  const index = Math.max(0, options.findIndex((o) => o.value === value));
+  const at = useSharedValue(index);
+  useEffect(() => {
+    at.set(withSpring(index, SPRING));
+  }, [at, index]);
+  const step = (width - 8) / options.length;
+  const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: at.get() * step }] }));
   return (
-    <View style={{ flexDirection: 'row', backgroundColor: colors.cardMuted, borderRadius: 12, padding: 4, gap: 4 }}>
+    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', backgroundColor: colors.cardMuted, borderRadius: 999, padding: 4 }}>
+      {width > 0 ? <Animated.View style={[{ position: 'absolute', left: 4, top: 4, bottom: 4, width: step, borderRadius: 999, backgroundColor: colors.primary }, thumb]} /> : null}
       {options.map((option) => {
         const active = option.value === value;
         return (
@@ -25,18 +37,11 @@ export function Segmented<T extends string>({
             accessibilityLabel={option.label}
             style={{
               flex: 1,
-              paddingVertical: 9,
-              borderRadius: 9,
+              paddingVertical: 12,
               alignItems: 'center',
-              backgroundColor: active ? colors.card : 'transparent',
-              shadowColor: '#000',
-              shadowOpacity: active ? 0.06 : 0,
-              shadowRadius: 6,
-              shadowOffset: { width: 0, height: 2 },
-              elevation: active ? 1 : 0,
             }}
           >
-            <Text variant="caption" weight="bold" color={active ? colors.text : colors.textMuted}>
+            <Text variant="caption" weight="bold" color={active ? '#FFFFFF' : colors.textMuted}>
               {option.label}
               {option.count ? ` · ${option.count}` : ''}
             </Text>
@@ -71,15 +76,13 @@ export function Chips<T extends string>({
             accessibilityState={{ selected: active }}
             accessibilityLabel={option.label}
             style={{
-              paddingHorizontal: 14,
-              paddingVertical: 8,
-              borderRadius: 10,
-              backgroundColor: active ? colors.primarySoft : colors.card,
-              borderWidth: 1,
-              borderColor: active ? colors.primary : colors.border,
+              paddingHorizontal: 17,
+              paddingVertical: 11,
+              borderRadius: 999,
+              backgroundColor: active ? colors.primary : colors.cardMuted,
             }}
           >
-            <Text variant="caption" weight="bold" color={active ? colors.primaryText : colors.textMuted}>
+            <Text variant="caption" weight="bold" color={active ? '#FFFFFF' : colors.textMuted}>
               {option.label}
             </Text>
           </ScalePressable>

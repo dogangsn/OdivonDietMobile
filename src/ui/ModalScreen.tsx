@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppTheme } from '@/theme/theme';
 import { IconButton } from './Button';
 import { KeyboardSafe } from './KeyboardSafe';
+import { Stagger } from './motion';
 import { Text } from './Text';
 
 /** Sheet-like form screen: title, close button, scrollable body and a sticky footer. */
@@ -21,7 +22,7 @@ export function ModalScreen({ title, subtitle, children, footer }: { title: stri
       ) : null}
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: top, gap: 12 }}>
         <View style={{ flex: 1 }}>
-          <Text variant="title" accessibilityRole="header">
+          <Text variant="display" accessibilityRole="header">
             {title}
           </Text>
           {subtitle ? (
@@ -33,10 +34,10 @@ export function ModalScreen({ title, subtitle, children, footer }: { title: stri
         <IconButton icon="close" label="Kapat" onPress={() => router.back()} />
       </View>
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 32 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        {children}
+        <Stagger>{children}</Stagger>
       </ScrollView>
       {footer ? (
-        <View style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: insets.bottom + 12, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bgElevated }}>
+        <View style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: insets.bottom + 12, backgroundColor: colors.bg }}>
           {footer}
         </View>
       ) : null}

@@ -43,7 +43,7 @@ export default function Calendar() {
               onPress={() => setSelected(d)}
               accessibilityLabel={d.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' })}
               accessibilityState={{ selected: active }}
-              style={{ width: 58, paddingVertical: 12, borderRadius: 20, alignItems: 'center', gap: 4, backgroundColor: active ? colors.primary : colors.card, borderWidth: 1, borderColor: active ? colors.primary : isToday ? colors.primary + '66' : colors.border }}
+              style={{ width: 58, paddingVertical: 14, borderRadius: 26, alignItems: 'center', gap: 4, backgroundColor: active ? colors.primary : colors.card, borderWidth: 2, borderColor: active || isToday ? colors.primary : 'transparent' }}
             >
               <Text variant="caption" weight="semibold" color={active ? 'rgba(255,255,255,0.8)' : colors.textSubtle} style={{ fontSize: 12 }}>
                 {d.toLocaleDateString('tr-TR', { weekday: 'short' })}
@@ -82,12 +82,12 @@ export default function Calendar() {
               </View>
               {c.status === 'scheduled' ? (
                 <View style={{ flexDirection: 'row', gap: 8 }}>
-                  <ScalePressable onPress={() => update.mutate({ id: c.id, status: 'cancelled' })} accessibilityLabel="İptal et" style={{ flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 14, backgroundColor: colors.cardMuted }}>
+                  <ScalePressable onPress={() => update.mutate({ id: c.id, status: 'cancelled' })} accessibilityLabel="İptal et" style={{ flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 18, backgroundColor: colors.cardMuted }}>
                     <Text variant="caption" weight="bold" tone="muted">
                       İptal et
                     </Text>
                   </ScalePressable>
-                  <ScalePressable onPress={() => update.mutate({ id: c.id, status: 'done' })} accessibilityLabel="Tamamlandı" style={{ flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 14, backgroundColor: colors.positiveSoft }}>
+                  <ScalePressable onPress={() => update.mutate({ id: c.id, status: 'done' })} accessibilityLabel="Tamamlandı" style={{ flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 18, backgroundColor: colors.positiveSoft }}>
                     <Text variant="caption" weight="bold" color={colors.positive}>
                       Tamamlandı
                     </Text>

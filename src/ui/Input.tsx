@@ -28,12 +28,12 @@ export function Input({ label, icon, suffix, error, right, style, ...rest }: Inp
           flexDirection: 'row',
           alignItems: 'center',
           gap: 10,
-          minHeight: 52,
-          paddingHorizontal: 14,
+          minHeight: 56,
+          paddingHorizontal: 18,
           borderRadius: radius.lg,
-          backgroundColor: colors.card,
-          borderWidth: 1.5,
-          borderColor: error ? colors.danger : focused ? colors.primary : colors.border,
+          backgroundColor: focused ? colors.card : colors.cardMuted,
+          borderWidth: 2,
+          borderColor: error ? colors.danger : focused ? colors.primary : 'transparent',
         }}
       >
         {icon ? <Icon name={icon} size={19} color={focused ? colors.primaryText : colors.textSubtle} /> : null}

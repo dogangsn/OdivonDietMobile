@@ -8,7 +8,7 @@ import { useClientOverview, useMarkRead, useMessages, useSendMessage } from '@/f
 import { time } from '@/lib/format';
 import { useAppTheme } from '@/theme/theme';
 import { font } from '@/theme/tokens';
-import { Avatar, Icon, IconButton, ScalePressable, Text, KeyboardSafe } from '@/ui';
+import { Avatar, Icon, IconButton, ScalePressable, Text, KeyboardSafe, Rise } from '@/ui';
 
 function dayLabel(iso: string) {
   const d = new Date(iso);
@@ -23,7 +23,7 @@ function Bubble({ m, showDay }: { m: Message; showDay: boolean }) {
   const { colors } = useAppTheme();
   const mine = m.author === 'dietitian';
   return (
-    <View style={{ gap: 8 }}>
+    <Rise distance={14} style={{ gap: 8 }}>
       {showDay ? (
         <View style={{ alignItems: 'center', marginVertical: 8 }}>
           <Text variant="caption" tone="subtle" weight="semibold" style={{ backgroundColor: colors.cardMuted, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, overflow: 'hidden' }}>
@@ -32,7 +32,7 @@ function Bubble({ m, showDay }: { m: Message; showDay: boolean }) {
         </View>
       ) : null}
       {m.author === 'system' ? (
-        <View style={{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.primarySoft, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 14, maxWidth: '85%' }}>
+        <View style={{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.primarySoft, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 18, maxWidth: '85%' }}>
           <Icon name="sparkles-outline" size={14} color={colors.primaryText} />
           <Text variant="caption" color={colors.primaryText} weight="semibold">
             {m.body}
@@ -41,14 +41,14 @@ function Bubble({ m, showDay }: { m: Message; showDay: boolean }) {
       ) : (
         <View style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '80%' }}>
           {mine ? (
-            <LinearGradient colors={colors.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 20, borderBottomRightRadius: 6, paddingHorizontal: 14, paddingVertical: 10 }}>
+            <LinearGradient colors={colors.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, borderBottomRightRadius: 8, paddingHorizontal: 14, paddingVertical: 10 }}>
               <Text color="#FFFFFF">{m.body}</Text>
               <Text variant="caption" color="rgba(255,255,255,0.75)" align="right" style={{ fontSize: 11, marginTop: 2 }}>
                 {time(m.at)}
               </Text>
             </LinearGradient>
           ) : (
-            <View style={{ backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: 20, borderBottomLeftRadius: 6, paddingHorizontal: 14, paddingVertical: 10 }}>
+            <View style={{ backgroundColor: colors.card, borderRadius: 24, borderBottomLeftRadius: 8, paddingHorizontal: 14, paddingVertical: 10 }}>
               <Text>{m.body}</Text>
               <Text variant="caption" tone="subtle" style={{ fontSize: 11, marginTop: 2 }}>
                 {time(m.at)}
@@ -57,7 +57,7 @@ function Bubble({ m, showDay }: { m: Message; showDay: boolean }) {
           )}
         </View>
       )}
-    </View>
+    </Rise>
   );
 }
 
@@ -88,7 +88,7 @@ export default function Chat() {
 
   return (
     <KeyboardSafe style={{ flex: 1, backgroundColor: colors.bg }}>
-      <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 16, paddingBottom: 12, flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bgElevated }}>
+      <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 16, paddingBottom: 12, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.bg }}>
         <IconButton icon="chevron-back" label="Geri" onPress={() => router.back()} />
         <ScalePressable onPress={() => router.push(`/client/${id}`)} accessibilityLabel={`${name} profili`} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
           {name ? <Avatar name={name} size={40} /> : null}
@@ -115,8 +115,8 @@ export default function Chat() {
           </View>
         }
       />
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10, paddingHorizontal: 12, paddingTop: 10, paddingBottom: insets.bottom + 10, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bgElevated }}>
-        <View style={{ flex: 1, minHeight: 46, maxHeight: 120, borderRadius: 23, backgroundColor: colors.cardMuted, paddingHorizontal: 16, justifyContent: 'center' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10, paddingHorizontal: 12, paddingTop: 10, paddingBottom: insets.bottom + 10, backgroundColor: colors.bg }}>
+        <View style={{ flex: 1, minHeight: 46, maxHeight: 120, borderRadius: 25, backgroundColor: colors.card, paddingHorizontal: 16, justifyContent: 'center' }}>
           <TextInput
             value={text}
             onChangeText={setText}

@@ -45,7 +45,7 @@ Hesabın MainAPI'de `diet` modülü açık bir kiracıya bağlı olması gerekir
 
 - `src/app/` — Expo Router ekranları (`(tabs)` sekmeler, diğerleri stack / modal)
 - `src/ui/` — tasarım sistemi (Card, Button, KpiCard, Avatar, TrendChart, ProgressRing, MacroBar…)
-- `src/theme/` — renk token'ları (açık + koyu), Plus Jakarta Sans
+- `src/theme/` — renk token'ları (açık + koyu), Plus Jakarta Sans ve Bricolage Grotesque
 - `src/api/` — `DietApi` arayüzü; `http.ts` MainAPI, `demo.ts` çevrimdışı örnek veri
 - `src/domain/` — web paneliyle aynı besin kütüphanesi ve beslenme hesapları
 - `src/features/queries.ts` — TanStack Query hook'ları

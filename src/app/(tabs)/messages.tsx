@@ -3,7 +3,8 @@ import { View } from 'react-native';
 import { useConversations } from '@/features/queries';
 import { relative } from '@/lib/format';
 import { useAppTheme } from '@/theme/theme';
-import { Avatar, Card, CountBadge, EmptyState, Icon, IconButton, Screen, Skeleton, Text } from '@/ui';
+import { palette } from '@/theme/tokens';
+import { Avatar, Card, CountBadge, EmptyState, Icon, IconButton, ScalePressable, Screen, Skeleton, Text } from '@/ui';
 
 export default function Messages() {
   const { colors } = useAppTheme();
@@ -12,23 +13,21 @@ export default function Messages() {
   return (
     <Screen tabBar title="Mesajlar" subtitle={unread ? `${unread} okunmamış mesaj` : 'Tüm mesajlar okundu'} refreshing={isRefetching} onRefresh={refetch} right={<IconButton icon="create-outline" label="Yeni mesaj" tone="primary" onPress={() => router.push('/chat/new')} />}>
       {isLoading ? (
-        [0, 1, 2].map((i) => <Skeleton key={i} height={78} radius={20} />)
+        [0, 1, 2].map((i) => <Skeleton key={i} height={78} radius={28} />)
       ) : data && data.length ? (
         <Card padded={false} style={{ paddingVertical: 6 }}>
           {data.map((c, i) => {
             const isUnread = c.unreadForStaff > 0;
             return (
-              <Card
+              <ScalePressable
                 key={c.clientId}
-                padded={false}
                 onPress={() => router.push(`/chat/${c.clientId}`)}
                 accessibilityLabel={`${c.clientName}, ${isUnread ? `${c.unreadForStaff} okunmamış` : 'okundu'}`}
-                style={{ borderWidth: 0, shadowOpacity: 0, elevation: 0, borderRadius: 0, backgroundColor: 'transparent' }}
               >
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: i < data.length - 1 ? 1 : 0, borderBottomColor: colors.border }}>
                   <View>
-                    <Avatar name={c.clientName} size={50} />
-                    {isUnread ? <View style={{ position: 'absolute', right: 0, bottom: 0, width: 14, height: 14, borderRadius: 7, backgroundColor: colors.positive, borderWidth: 2, borderColor: colors.card }} /> : null}
+                    <Avatar name={c.clientName} size={54} />
+                    {isUnread ? <View style={{ position: 'absolute', right: 0, bottom: 0, width: 14, height: 14, borderRadius: 7, backgroundColor: palette.lime, borderWidth: 2, borderColor: colors.card }} /> : null}
                   </View>
                   <View style={{ flex: 1, gap: 3 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
@@ -48,7 +47,7 @@ export default function Messages() {
                     </View>
                   </View>
                 </View>
-              </Card>
+              </ScalePressable>
             );
           })}
         </Card>

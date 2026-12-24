@@ -119,7 +119,7 @@ export default function MemberMeals() {
               </View>
               {l.note ? <Text tone="muted">{l.note}</Text> : null}
               {l.comment ? (
-                <Text style={{ backgroundColor: colors.primarySoft, padding: 10, borderRadius: 12, overflow: 'hidden' }} color={colors.primaryText}>
+                <Text style={{ backgroundColor: colors.primarySoft, padding: 10, borderRadius: 18, overflow: 'hidden' }} color={colors.primaryText}>
                   “{l.comment}”
                 </Text>
               ) : null}

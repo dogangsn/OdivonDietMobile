@@ -17,7 +17,8 @@ import {
 } from '@/features/memberQueries';
 import { CHANNEL, TASK_CATEGORY, dayMonth, greeting, kg, longDate, time, untilLabel } from '@/lib/format';
 import { useAppTheme } from '@/theme/theme';
-import { Button, Card, HeroPanel, Icon, IconButton, IconTile, Input, ListRow, ProgressRing, ScalePressable, Screen, SectionHeader, Skeleton, Text, TrendChart } from '@/ui';
+import { palette } from '@/theme/tokens';
+import { Button, Card, CountUp, Glass, Icon, IconButton, IconTile, Input, ListRow, Pop, ProgressRing, ScalePressable, Screen, SectionHeader, Skeleton, Text, TrendChart } from '@/ui';
 
 export const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL ?? 'https://diet.odivon.com';
 
@@ -45,7 +46,7 @@ function SurveyCard({ consultationId }: { consultationId: string }) {
       <View style={{ flexDirection: 'row', gap: 6 }} accessibilityRole="radiogroup" accessibilityLabel="Puan">
         {[1, 2, 3, 4, 5].map((n) => (
           <ScalePressable key={n} onPress={() => setScore(n)} accessibilityRole="radio" accessibilityState={{ checked: score === n }} accessibilityLabel={`${n} yıldız`} hitSlop={6}>
-            <Icon name={n <= score ? 'star' : 'star-outline'} size={34} color={n <= score ? colors.warning : colors.textSubtle} />
+            <Icon name={n <= score ? 'star' : 'star-outline'} size={38} color={n <= score ? '#FF9F45' : colors.textSubtle} />
           </ScalePressable>
         ))}
       </View>
@@ -129,38 +130,47 @@ export default function MemberToday() {
       refreshing={me.isRefetching}
       onRefresh={refresh}
       right={<IconButton icon="log-out-outline" label="Çıkış yap" onPress={confirmSignOut} />}
+      hero={
+        me.isLoading ? (
+          <Skeleton height={104} radius={24} />
+        ) : next ? (
+          <Glass style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18 }}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text variant="caption" weight="semibold" color="rgba(255,255,255,0.85)">
+                Sıradaki görüşmeniz
+              </Text>
+              <Text variant="metric" color="#FFFFFF">
+                {time(next.at)}
+              </Text>
+              <Text variant="bodyStrong" color="#FFFFFF">
+                {new Date(next.at).toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' })}
+              </Text>
+              <Text variant="caption" color="rgba(255,255,255,0.85)">
+                {CHANNEL[next.channel].label}, {next.durationMin} dk{isSoon(next.at) ? `, ${untilLabel(next.at)}` : ''}
+              </Text>
+            </View>
+            <View style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: palette.lime, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name={CHANNEL[next.channel].icon} size={25} color={palette.ink} />
+            </View>
+          </Glass>
+        ) : (
+          <Glass style={{ gap: 14, padding: 18 }}>
+            <View style={{ gap: 4 }}>
+              <Text variant="title" color="#FFFFFF">
+                Yaklaşan görüşmeniz yok
+              </Text>
+              <Text color="rgba(255,255,255,0.85)">Size uygun gün ve saati seçin, diyetisyeniniz onaylasın.</Text>
+            </View>
+            <Button label="Randevu iste" icon="calendar" variant="lime" onPress={() => router.push({ pathname: '/my-requests/new', params: { type: 'appointment' } })} />
+          </Glass>
+        )
+      }
     >
       {me.isError ? (
         <Card style={{ backgroundColor: colors.dangerSoft }}>
           <Text color={colors.danger}>{me.error instanceof Error ? me.error.message : 'Bilgiler alınamadı.'}</Text>
         </Card>
       ) : null}
-
-      <HeroPanel style={{ gap: 8 }}>
-        <Text variant="caption" color="rgba(255,255,255,0.85)" weight="bold">
-          {next ? 'Sıradaki görüşmeniz' : 'Yaklaşan görüşme yok'}
-        </Text>
-        {me.isLoading ? (
-          <Skeleton height={28} width="60%" />
-        ) : next ? (
-          <>
-            <Text variant="title" color="#FFFFFF">
-              {new Date(next.at).toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' })}, {time(next.at)}
-            </Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Icon name={CHANNEL[next.channel].icon} size={16} color="#FFFFFF" />
-              <Text color="rgba(255,255,255,0.9)">
-                {CHANNEL[next.channel].label}, {next.durationMin} dk{isSoon(next.at) ? `, ${untilLabel(next.at)}` : ''}
-              </Text>
-            </View>
-          </>
-        ) : (
-          <View style={{ alignItems: 'flex-start', gap: 12 }}>
-            <Text color="rgba(255,255,255,0.9)">Size uygun gün ve saati seçin, diyetisyeniniz onaylasın.</Text>
-            <Button label="Randevu iste" icon="calendar-outline" onPress={() => router.push({ pathname: '/my-requests/new', params: { type: 'appointment' } })} />
-          </View>
-        )}
-      </HeroPanel>
 
       {consent.data && !consent.data.signed ? (
         <Card onPress={() => router.push('/consent')} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }} accessibilityLabel="Onam formunu imzala">
@@ -191,12 +201,12 @@ export default function MemberToday() {
       <SectionHeader title="İlerlemem" />
       <Card style={{ gap: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-          <ProgressRing value={client?.goalProgressPct ?? null} size={72} />
+          <ProgressRing value={client?.goalProgressPct ?? null} size={88} />
           <View style={{ flex: 1, gap: 2 }}>
             <Text variant="caption" tone="muted">
               Güncel kilo
             </Text>
-            <Text variant="metric">{client?.currentWeightKg ? `${kg(client.currentWeightKg)} kg` : '—'}</Text>
+            {client?.currentWeightKg ? <CountUp value={client.currentWeightKg} format={(v) => `${kg(v)} kg`} variant="metric" style={{ fontSize: 38, lineHeight: 46 }} /> : <Text variant="metric">–</Text>}
             {client?.targetWeightKg ? (
               <Text variant="caption" tone="muted">
                 Hedef {kg(client.targetWeightKg)} kg, başlangıç {kg(client.startWeightKg)} kg
@@ -222,15 +232,19 @@ export default function MemberToday() {
                 <View
                   key={i}
                   style={{
-                    width: 30,
-                    height: 30,
-                    borderRadius: 15,
+                    width: 36,
+                    height: 36,
+                    borderRadius: 18,
                     alignItems: 'center',
                     justifyContent: 'center',
-                    backgroundColor: i < loyalty.data!.card.stamps ? colors.primary : colors.cardMuted,
+                    backgroundColor: i < loyalty.data!.card.stamps ? palette.lime : colors.cardMuted,
                   }}
                 >
-                  {i < loyalty.data!.card.stamps ? <Icon name="checkmark" size={16} color="#FFFFFF" /> : null}
+                  {i < loyalty.data!.card.stamps ? (
+                    <Pop delay={300 + i * 90}>
+                      <Icon name="checkmark" size={18} color={palette.ink} />
+                    </Pop>
+                  ) : null}
                 </View>
               ))}
             </View>
