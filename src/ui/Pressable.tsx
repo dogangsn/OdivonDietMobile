@@ -19,8 +19,8 @@ export function ScalePressable({ style, children, scaleTo = 0.95, haptic = true,
   return (
     <AnimatedPressable
       accessibilityRole="button"
-      onPressIn={() => scale.set(withSpring(scaleTo, { damping: 20, stiffness: 500 }))}
-      onPressOut={() => scale.set(withSpring(1, { damping: 9, stiffness: 260 }))}
+      onPressIn={() => scale.set(withSpring(scaleTo, { damping: 24, stiffness: 500, mass: 1 }))}
+      onPressOut={() => scale.set(withSpring(1, { damping: 13, stiffness: 260, mass: 1 }))}
       onPress={(event) => {
         if (haptic && Platform.OS !== 'web') Haptics.selectionAsync().catch(() => undefined);
         onPress?.(event);

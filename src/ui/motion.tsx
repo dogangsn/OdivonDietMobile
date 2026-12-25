@@ -73,7 +73,7 @@ export function CountUp({ value, format = (v) => String(Math.round(v)), ...rest 
 export function Pop({ children, delay = 0, style }: { children: ReactNode; delay?: number; style?: StyleProp<ViewStyle> }) {
   const scale = useSharedValue(0);
   useEffect(() => {
-    scale.set(withDelay(delay, withSpring(1, { damping: 11, stiffness: 240 })));
+    scale.set(withDelay(delay, withSpring(1, { damping: 16, stiffness: 240, mass: 1 })));
   }, [scale, delay]);
   const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
   return <Animated.View style={[style, animated]}>{children}</Animated.View>;

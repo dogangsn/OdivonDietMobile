@@ -3,7 +3,7 @@ import { useMemberMe } from './memberQueries';
 import { TabBarBase, type TabMeta } from './TabBarBase';
 
 const TABS: TabMeta = {
-  index: { label: 'Bugün', icon: 'sunny-outline', active: 'sunny' },
+  index: { label: 'Bugün', icon: 'home-outline', active: 'home' },
   plan: { label: 'Planım', icon: 'restaurant-outline', active: 'restaurant' },
   meals: { label: 'Öğünlerim', icon: 'camera-outline', active: 'camera' },
   chat: { label: 'Mesajlar', icon: 'chatbubbles-outline', active: 'chatbubbles' },

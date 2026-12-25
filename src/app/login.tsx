@@ -5,6 +5,7 @@ import { ScrollView, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { firebaseConfigured } from '@/auth/firebase';
 import { useSession } from '@/auth/session';
+import { useWelcome } from '@/features/welcome';
 import { useAppTheme } from '@/theme/theme';
 import { Aurora, Button, Icon, Input, Pop, Rise, ScalePressable, Text, TurningO, KeyboardSafe, useKeyboardHeight } from '@/ui';
 
@@ -12,6 +13,7 @@ export default function Login() {
   const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
   const mode = useSession((s) => s.mode);
+  const welcomed = useWelcome((s) => s.seen);
   const signIn = useSession((s) => s.signIn);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -27,6 +29,7 @@ export default function Login() {
   }, [keyboard]);
 
   if (mode) return <Redirect href="/(tabs)" />;
+  if (!welcomed) return <Redirect href="/welcome" />;
 
   const submit = async () => {
     setError(null);

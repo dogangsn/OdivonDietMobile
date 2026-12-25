@@ -15,6 +15,8 @@ import { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useSession } from '@/auth/session';
+import { Opening } from '@/features/Opening';
+import { useWelcome } from '@/features/welcome';
 import { AppThemeProvider, useAppTheme } from '@/theme/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -27,6 +29,7 @@ function RootStack() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, animation: 'slide_from_right' }}>
         <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
         <Stack.Screen name="member" options={{ animation: 'fade' }} />
+        <Stack.Screen name="welcome" options={{ animation: 'fade' }} />
         <Stack.Screen name="login" options={{ animation: 'fade' }} />
         <Stack.Screen name="quick" options={{ presentation: 'transparentModal', animation: 'fade' }} />
         <Stack.Screen name="client/new" options={{ presentation: 'modal' }} />
@@ -57,19 +60,21 @@ export default function RootLayout() {
   });
   const ready = useSession((s) => s.ready);
   const hydrate = useSession((s) => s.hydrate);
+  const welcomeReady = useWelcome((s) => s.ready);
+  const loadWelcome = useWelcome((s) => s.load);
+  // The long opening, with the name, is for people who are not signed in.
+  const signedOut = useSession((s) => s.mode === null);
   const [queryClient] = useState(
     () => new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1 } } }),
   );
 
   useEffect(() => {
     hydrate();
-  }, [hydrate]);
+    loadWelcome();
+  }, [hydrate, loadWelcome]);
 
-  useEffect(() => {
-    if (fontsLoaded && ready) SplashScreen.hideAsync().catch(() => undefined);
-  }, [fontsLoaded, ready]);
-
-  if (!fontsLoaded || !ready) return null;
+  // `Opening` hides the native splash screen once it is drawn.
+  if (!fontsLoaded || !ready || !welcomeReady) return null;
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -77,6 +82,7 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <AppThemeProvider>
             <RootStack />
+            <Opening full={signedOut} />
           </AppThemeProvider>
         </QueryClientProvider>
       </SafeAreaProvider>
