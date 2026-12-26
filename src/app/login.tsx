@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Platform, ScrollView, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { firebaseConfigured } from '@/auth/firebase';
+import { requestPasswordReset } from '@/auth/password-reset';
 import { useSession } from '@/auth/session';
 import { useAppTheme } from '@/theme/theme';
 import { Button, Card, Icon, Input, Logo, ScalePressable, Text, KeyboardSafe, useKeyboardHeight } from '@/ui';
@@ -22,8 +23,9 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
-  const [busy, setBusy] = useState<'login' | null>(null);
+  const [busy, setBusy] = useState<'login' | 'reset' | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
   const scroll = useRef<ScrollViewInstance>(null);
   const keyboard = useKeyboardHeight();
 
@@ -36,6 +38,7 @@ export default function Login() {
 
   const submit = async () => {
     setError(null);
+    setInfo(null);
     if (!email.includes('@') || password.length < 6) {
       setError('E-posta adresinizi ve en az 6 karakterli şifrenizi girin.');
       return;
@@ -46,6 +49,24 @@ export default function Login() {
       router.replace(useSession.getState().mode === 'member' ? '/member' : '/(tabs)');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Giriş yapılamadı.');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const reset = async () => {
+    setError(null);
+    setInfo(null);
+    if (!email.includes('@')) {
+      setError('Şifre bağlantısı için önce e-posta adresinizi yazın.');
+      return;
+    }
+    setBusy('reset');
+    try {
+      await requestPasswordReset(email);
+      setInfo('Bu adrese ait bir hesap varsa şifre sıfırlama bağlantısını gönderdik.');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Bağlantı istenemedi.');
     } finally {
       setBusy(null);
     }
@@ -133,7 +154,9 @@ export default function Login() {
                 </Text>
               </View>
             ) : null}
-            <Button label="Giriş yap" size="lg" full loading={busy === 'login'} onPress={submit} />
+            {info ? <Text tone="muted">{info}</Text> : null}
+            <Button label="Giriş yap" size="lg" full loading={busy === 'login'} disabled={busy === 'reset'} onPress={submit} />
+            <Button label="Şifremi unuttum" variant="ghost" full loading={busy === 'reset'} disabled={busy === 'login'} onPress={reset} />
             {!firebaseConfigured ? (
               <Text variant="caption" tone="subtle" align="center">
                 Giriş henüz yapılandırılmadı. Lütfen yöneticinize başvurun.
