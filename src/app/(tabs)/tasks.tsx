@@ -40,7 +40,7 @@ function Requests() {
   const { colors } = useAppTheme();
   const { data, isLoading } = useRequests();
   const update = useUpdateRequest();
-  if (isLoading) return <Skeleton height={140} radius={26} />;
+  if (isLoading) return <Skeleton height={140} radius={20} />;
   if (!data?.length) return <EmptyState icon="mail-open-outline" title="Talep yok" body="Danışanlarınız portaldan talep gönderdiğinde burada görünür." />;
   return (
     <>
@@ -100,7 +100,7 @@ function Tasks() {
   const { colors } = useAppTheme();
   const { data, isLoading } = useTasks();
   const toggle = useToggleTask();
-  if (isLoading) return <Skeleton height={140} radius={26} />;
+  if (isLoading) return <Skeleton height={140} radius={20} />;
   if (!data?.length) return <EmptyState icon="checkbox-outline" title="Görev yok" body="Danışan detayından görev verebilirsiniz." />;
   const sorted = [...data].sort((a, b) => (a.status === b.status ? 0 : a.status === 'open' ? -1 : 1));
   return (

@@ -1,6 +1,9 @@
+import type { FoodItem, LabPanel } from '@/domain/nutrition';
+import type { MealRating, StaffMealLog } from './member';
 import type {
   AdminSummary,
   Client,
+  ClinicLibrary,
   ClientPortal,
   ClientOverview,
   Consultation,
@@ -13,6 +16,8 @@ import type {
   NewConsultationInput,
   NewMeasurementInput,
   NewTaskInput,
+  Plan,
+  PlanInput,
   PortalInviteResult,
   StaffInviteResult,
   StaffMember,
@@ -48,5 +53,14 @@ export interface DietApi {
   inviteStaff(input: { email: string; displayName: string; role: StaffRoleKey }): Promise<StaffInviteResult>;
   resendStaffInvite(uid: string): Promise<StaffInviteResult>;
   updateStaff(uid: string, input: { role?: StaffRoleKey; status?: 'active' | 'inactive' }): Promise<StaffMember>;
+  plans(params?: { clientId?: string }): Promise<Plan[]>;
+  plan(id: string): Promise<Plan>;
+  createPlan(input: PlanInput): Promise<Plan>;
+  updatePlan(id: string, input: Partial<PlanInput>): Promise<Plan>;
+  mealLogs(params?: { clientId?: string }): Promise<StaffMealLog[]>;
+  reviewMealLog(id: string, input: { rating: MealRating; comment?: string }): Promise<StaffMealLog>;
+  library(): Promise<ClinicLibrary>;
+  saveFood(food: FoodItem): Promise<unknown>;
+  saveLab(panel: LabPanel): Promise<unknown>;
   registerDevice(token: string, platform: 'ios' | 'android' | 'web'): Promise<unknown>;
 }

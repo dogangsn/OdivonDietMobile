@@ -1,3 +1,5 @@
+import type { FoodItem, LabPanel, MealFoodItem } from '@/domain/nutrition';
+
 /** Shapes returned by MainAPI `/api/v1/diet/*` (see OdivonMainApi/src/modules/diet/diet.types.ts). */
 export type ClientStatus = 'active' | 'paused' | 'archived';
 export type Program = 'weight_loss' | 'weight_gain' | 'sports' | 'clinical' | 'healthy';
@@ -80,6 +82,8 @@ export interface Meal {
   proteinG?: number;
   carbG?: number;
   fatG?: number;
+  fiberG?: number;
+  items?: MealFoodItem[];
   note?: string;
 }
 
@@ -95,6 +99,26 @@ export interface Plan extends Base {
   meals: Meal[];
   status: 'draft' | 'active' | 'completed';
   notes: string;
+}
+
+export interface PlanInput {
+  clientId: string;
+  title: string;
+  startDate: string;
+  endDate: string;
+  kcal: number;
+  proteinPct: number;
+  carbPct: number;
+  fatPct: number;
+  meals: Meal[];
+  status: Plan['status'];
+  notes?: string;
+}
+
+/** Clinic records the web panel keeps in its workspace. */
+export interface ClinicLibrary {
+  foods: FoodItem[];
+  labs: LabPanel[];
 }
 
 export interface Consultation extends Base {

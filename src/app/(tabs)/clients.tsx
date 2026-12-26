@@ -34,7 +34,7 @@ export default function Clients() {
       {isLoading ? (
         <View style={{ gap: 12 }}>
           {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} height={96} radius={26} />
+            <Skeleton key={i} height={96} radius={20} />
           ))}
         </View>
       ) : data && data.length ? (

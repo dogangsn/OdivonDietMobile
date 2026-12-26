@@ -1,17 +1,17 @@
-import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { View } from 'react-native';
-import { useDashboard, useMe } from '@/features/queries';
-import { CHANNEL, greeting, ago, longDate, time, untilLabel } from '@/lib/format';
+import { useCan, useDashboard, useMe, useStaffMealLogs } from '@/features/queries';
+import { CHANNEL, ago, greeting, longDate, time, untilLabel } from '@/lib/format';
 import { useAppTheme } from '@/theme/theme';
-import { toneColors } from '@/theme/tokens';
 import {
   Avatar,
   Card,
   EmptyState,
+  ErrorState,
+  HeroPanel,
   Icon,
+  IconButton,
   IconTile,
-  KpiCard,
   ListRow,
   Pill,
   ProgressRing,
@@ -20,13 +20,65 @@ import {
   SectionHeader,
   Skeleton,
   Text,
+  type IconName,
 } from '@/ui';
+
+const TOOLS: { icon: IconName; label: string; to: Href; needs: string }[] = [
+  { icon: 'restaurant-outline', label: 'Planlar', to: '/plan', needs: 'dietClinical' },
+  { icon: 'camera-outline', label: 'Öğünler', to: '/meal-logs', needs: 'dietClinical' },
+  { icon: 'nutrition-outline', label: 'Besinler', to: '/food', needs: 'dietClinical' },
+  { icon: 'bar-chart-outline', label: 'Raporlar', to: '/reports', needs: 'dietReports' },
+];
+
+function Stat({ value, label, onPress, first }: { value: number | undefined; label: string; onPress: () => void; first?: boolean }) {
+  const { colors } = useAppTheme();
+  return (
+    <ScalePressable onPress={onPress} accessibilityLabel={`${label}: ${value ?? 'yükleniyor'}`} style={{ flex: 1, alignItems: 'center', gap: 2, borderLeftWidth: first ? 0 : 1, borderLeftColor: colors.border }}>
+      <Text variant="title" weight="extrabold" style={{ fontSize: 22 }}>
+        {value ?? '–'}
+      </Text>
+      <Text variant="caption" tone="muted" style={{ fontSize: 12 }}>
+        {label}
+      </Text>
+    </ScalePressable>
+  );
+}
+
+function Tools() {
+  const { colors } = useAppTheme();
+  const can = useCan();
+  const pending = (useStaffMealLogs().data ?? []).filter((l) => !l.rating).length;
+  const tools = TOOLS.filter((t) => can(t.needs));
+  if (!tools.length) return null;
+  return (
+    <View style={{ flexDirection: 'row', gap: 10 }}>
+      {tools.map((t) => {
+        const badge = t.to === '/meal-logs' ? pending : 0;
+        return (
+          <Card key={t.label} onPress={() => router.push(t.to)} accessibilityLabel={badge ? `${t.label}, ${badge} yeni` : t.label} style={{ flex: 1, alignItems: 'center', gap: 6, paddingVertical: 14, paddingHorizontal: 4 }}>
+            <Icon name={t.icon} size={24} color={colors.primaryText} />
+            <Text variant="caption" weight="semibold" numberOfLines={1}>
+              {t.label}
+            </Text>
+            {badge ? (
+              <View style={{ position: 'absolute', top: 8, right: 14, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: colors.danger, alignItems: 'center', justifyContent: 'center' }}>
+                <Text color="#FFF" weight="bold" style={{ fontSize: 10, lineHeight: 12 }}>
+                  {badge > 9 ? '9+' : badge}
+                </Text>
+              </View>
+            ) : null}
+          </Card>
+        );
+      })}
+    </View>
+  );
+}
 
 export default function Today() {
   const { colors } = useAppTheme();
   const me = useMe();
-  const { data, isLoading, refetch, isRefetching } = useDashboard();
-  const firstName = (me.data?.displayName ?? '').replace(/^Dyt\.\s*/, '').split(' ')[0] || 'Hoş geldiniz';
+  const { data, isLoading, isError, error, refetch, isRefetching } = useDashboard();
+  const firstName = (me.data?.displayName ?? '').replace(/^Dyt\.\s*/, '').split(' ')[0];
   const next = data?.nextConsultation;
   const remaining = data?.todayConsultations.filter((c) => c.status === 'scheduled').length ?? 0;
   const nowIso = new Date().toISOString();
@@ -35,131 +87,66 @@ export default function Today() {
     <Screen
       tabBar
       eyebrow={longDate()}
-      title={`${greeting()}, ${firstName}`}
-      subtitle="Bugünkü randevularınız ve ilgilenmeniz gereken danışanlar burada."
+      title={firstName ? `${greeting()}, ${firstName}` : greeting()}
       refreshing={isRefetching}
       onRefresh={refetch}
       right={
         <>
-          <ScalePressable
-            onPress={() => router.push('/calendar')}
-            accessibilityLabel="Takvim"
-            style={{ width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border }}
-          >
-            <Icon name="calendar-outline" size={20} color={colors.text} />
-          </ScalePressable>
+          <IconButton icon="calendar-outline" label="Takvim" onPress={() => router.push('/calendar')} />
           <ScalePressable onPress={() => router.push('/profile')} accessibilityLabel="Profil ve ayarlar">
             <Avatar name={me.data?.displayName ?? 'O D'} size={42} />
           </ScalePressable>
         </>
       }
     >
-      {/* Next consultation hero */}
-      <ScalePressable onPress={() => (next ? router.push(`/client/${next.clientId}`) : router.push('/consultation/new'))} scaleTo={0.985} accessibilityLabel="Sıradaki görüşme">
-        <LinearGradient
-          colors={colors.heroGradient}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={{ borderRadius: 28, padding: 20, overflow: 'hidden', gap: 16 }}
-        >
-          <View style={{ position: 'absolute', width: 180, height: 180, borderRadius: 90, backgroundColor: 'rgba(255,255,255,0.08)', top: -60, right: -40 }} />
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(255,255,255,0.16)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 }}>
-              <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: '#6EE7B7' }} />
-              <Text variant="caption" color="#FFFFFF" weight="bold">
-                {next ? 'Sıradaki görüşme' : 'Bugün boş saatiniz var'}
-              </Text>
-            </View>
-            <Text variant="caption" color="rgba(255,255,255,0.8)" weight="semibold">
-              {remaining} görüşme kaldı
-            </Text>
-          </View>
+      {isError && !data ? <ErrorState error={error} onRetry={refetch} /> : null}
+      <ScalePressable onPress={() => (next ? router.push(`/client/${next.clientId}`) : router.push('/consultation/new'))} scaleTo={0.985} accessibilityLabel={next ? `Sıradaki görüşme: ${next.clientName}, ${time(next.at)}` : 'Görüşme planla'}>
+        <HeroPanel>
+          <Text variant="caption" color="rgba(255,255,255,0.75)" weight="semibold">
+            {next ? `Sıradaki görüşme, ${untilLabel(next.at) === time(next.at) ? 'bugün' : untilLabel(next.at)}` : 'Sıradaki görüşme'}
+          </Text>
           {isLoading ? (
             <View style={{ gap: 8 }}>
               <Skeleton height={28} width="60%" />
               <Skeleton height={16} width="40%" />
             </View>
           ) : next ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-              <Avatar name={next.clientName} size={52} ring="rgba(255,255,255,0.5)" />
-              <View style={{ flex: 1 }}>
-                <Text variant="title" color="#FFFFFF" numberOfLines={1}>
-                  {next.clientName}
-                </Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
-                  <Icon name={CHANNEL[next.channel].icon} size={15} color="rgba(255,255,255,0.85)" />
-                  <Text color="rgba(255,255,255,0.85)" weight="medium" numberOfLines={1} style={{ flexShrink: 1 }}>
-                    {CHANNEL[next.channel].label}
-                  </Text>
-                </View>
-              </View>
-              <View style={{ alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.18)', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10 }}>
-                <Text variant="title" color="#FFFFFF" style={{ fontSize: 20 }}>
+            <>
+              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 12 }}>
+                <Text variant="metric" color="#FFFFFF">
                   {time(next.at)}
                 </Text>
-                {untilLabel(next.at) !== time(next.at) ? (
-                  <Text variant="caption" color="rgba(255,255,255,0.8)" weight="semibold" style={{ fontSize: 11 }}>
-                    {untilLabel(next.at)}
-                  </Text>
-                ) : null}
+                <Text variant="title" color="#FFFFFF" numberOfLines={1} style={{ flex: 1 }}>
+                  {next.clientName}
+                </Text>
               </View>
-            </View>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Icon name={CHANNEL[next.channel].icon} size={15} color="rgba(255,255,255,0.8)" />
+                <Text variant="caption" color="rgba(255,255,255,0.8)">
+                  {CHANNEL[next.channel].label}, bugün {remaining} görüşme kaldı
+                </Text>
+              </View>
+            </>
           ) : (
-            <View>
+            <View style={{ gap: 4 }}>
               <Text variant="title" color="#FFFFFF">
-                Planlanmış görüşme yok
+                Bugün için planlı görüşme kalmadı
               </Text>
-              <Text color="rgba(255,255,255,0.85)" style={{ marginTop: 4 }}>
-                Dokunarak yeni bir görüşme planlayın.
-              </Text>
+              <Text color="rgba(255,255,255,0.8)">Yeni bir görüşme planlamak için dokunun.</Text>
             </View>
           )}
-        </LinearGradient>
+        </HeroPanel>
       </ScalePressable>
 
-      {/* KPI grid */}
-      <View style={{ flexDirection: 'row', gap: 12 }}>
-        <KpiCard compact label="Aktif danışan" value={data?.activeClients ?? '–'} icon="people-outline" tone="primary" footnote={`${data?.newClientsThisMonth ?? 0} yeni bu ay`} onPress={() => router.push('/(tabs)/clients')} />
-        <KpiCard compact label="Bugünkü görüşme" value={data?.todayConsultations.length ?? '–'} icon="calendar-outline" tone="info" footnote={next ? `Sıradaki ${time(next.at)}` : 'Hepsi tamam'} onPress={() => router.push('/calendar')} />
-      </View>
-      <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-        <ProgressRing value={data?.avgGoalProgressPct ?? null} size={72} />
-        <View style={{ flex: 1, gap: 4 }}>
-          <Text variant="overline" tone="muted">
-            Ort. hedef ilerlemesi
-          </Text>
-          <Text variant="heading">Danışanlarınız hedefe yaklaşıyor</Text>
-          <Text variant="caption" tone="muted">
-            Aktif danışanların başlangıç kilosundan hedefe kat ettiği yol.
-          </Text>
-        </View>
+      <Card style={{ flexDirection: 'row', paddingHorizontal: 6 }}>
+        <Stat first value={data?.activeClients} label="Danışan" onPress={() => router.push('/(tabs)/clients')} />
+        <Stat value={data?.unreadMessages} label="Mesaj" onPress={() => router.push('/(tabs)/messages')} />
+        <Stat value={data?.openRequests} label="Talep" onPress={() => router.push('/(tabs)/tasks')} />
+        <Stat value={data?.openTasks} label="Görev" onPress={() => router.push('/(tabs)/tasks')} />
       </Card>
 
-      {/* Inbox shortcuts */}
-      <View style={{ flexDirection: 'row', gap: 12 }}>
-        {[
-          { label: 'Okunmamış', value: data?.unreadMessages ?? 0, icon: 'chatbubbles-outline' as const, tone: 'primary' as const, to: '/(tabs)/messages' as const },
-          { label: 'Talep', value: data?.openRequests ?? 0, icon: 'mail-unread-outline' as const, tone: 'warning' as const, to: '/(tabs)/tasks' as const },
-          { label: 'Açık görev', value: data?.openTasks ?? 0, icon: 'checkbox-outline' as const, tone: 'positive' as const, to: '/(tabs)/tasks' as const },
-        ].map((item) => {
-          const t = toneColors(colors, item.tone);
-          return (
-            <Card key={item.label} onPress={() => router.push(item.to)} style={{ flex: 1, padding: 14, gap: 10 }} accessibilityLabel={`${item.label}: ${item.value}`}>
-              <IconTile name={item.icon} tone={item.tone} size={36} />
-              <View>
-                <Text variant="title" color={item.value ? t.fg : colors.text}>
-                  {item.value}
-                </Text>
-                <Text variant="caption" tone="muted">
-                  {item.label}
-                </Text>
-              </View>
-            </Card>
-          );
-        })}
-      </View>
+      <Tools />
 
-      {/* Today's agenda */}
       <SectionHeader title="Bugünkü program" action="Takvim" onAction={() => router.push('/calendar')} />
       <Card style={{ paddingVertical: 6 }}>
         {isLoading ? (
@@ -199,7 +186,16 @@ export default function Today() {
         )}
       </Card>
 
-      {/* Attention */}
+      <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+        <ProgressRing value={data?.avgGoalProgressPct ?? null} size={76} />
+        <View style={{ flex: 1, gap: 3 }}>
+          <Text variant="heading">Ortalama hedef ilerlemesi</Text>
+          <Text variant="caption" tone="muted">
+            Aktif danışanların başlangıç kilosundan hedefe aldığı yol. Bu ay {data?.newClientsThisMonth ?? 0} yeni danışan.
+          </Text>
+        </View>
+      </Card>
+
       {data && data.attentionClients.length ? (
         <>
           <SectionHeader title="İlgilenmeniz gerekenler" />

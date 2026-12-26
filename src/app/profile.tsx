@@ -1,3 +1,4 @@
+import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { View } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
@@ -88,7 +89,7 @@ export default function Profile() {
         </Text>
       </Card>
       <Text variant="caption" tone="subtle" align="center">
-        OdivonDiet Mobil · v0.1.0
+        OdivonDiet {Constants.expoConfig?.version}
       </Text>
     </Screen>
   );

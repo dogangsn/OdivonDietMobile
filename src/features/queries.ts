@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApi } from '@/auth/session';
-import type { NewClientInput, NewConsultationInput, NewMeasurementInput, NewTaskInput, RequestStatus, StaffRoleKey } from '@/api/types';
+import type { FoodItem, LabPanel } from '@/domain/nutrition';
+import type { MealRating } from '@/api/member';
+import type { NewClientInput, NewConsultationInput, NewMeasurementInput, NewTaskInput, PlanInput, RequestStatus, StaffRoleKey } from '@/api/types';
 
 export const keys = {
   me: ['me'] as const,
@@ -162,4 +164,54 @@ export const useUpdateStaff = () => {
     mutationFn: ({ uid, ...input }: { uid: string; role?: StaffRoleKey; status?: 'active' | 'inactive' }) => api.updateStaff(uid, input),
     onSuccess: () => invalidate('staff', 'admin'),
   });
+};
+
+export const usePlans = (clientId?: string) => {
+  const api = useApi();
+  return useQuery({ queryKey: ['plans', clientId ?? ''], queryFn: () => api.plans({ clientId }) });
+};
+export const usePlan = (id?: string) => {
+  const api = useApi();
+  return useQuery({ queryKey: ['plan', id ?? ''], queryFn: () => api.plan(id!), enabled: !!id });
+};
+export const useSavePlan = () => {
+  const api = useApi();
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: ({ id, input }: { id?: string; input: PlanInput }) => (id ? api.updatePlan(id, input) : api.createPlan(input)),
+    onSuccess: () => invalidate('plans', 'plan', 'client'),
+  });
+};
+export const useStaffMealLogs = (clientId?: string) => {
+  const api = useApi();
+  return useQuery({ queryKey: ['meal-logs', clientId ?? ''], queryFn: () => api.mealLogs({ clientId }) });
+};
+export const useReviewMealLog = () => {
+  const api = useApi();
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: ({ id, ...input }: { id: string; rating: MealRating; comment?: string }) => api.reviewMealLog(id, input),
+    onSuccess: () => invalidate('meal-logs', 'messages', 'conversations'),
+  });
+};
+/** Reads the clinic's whole workspace on the server, so keep it for a while and load it only where needed. */
+export const useLibrary = () => {
+  const api = useApi();
+  return useQuery({ queryKey: ['library'], queryFn: () => api.library(), staleTime: 10 * 60_000 });
+};
+export const useSaveFood = () => {
+  const api = useApi();
+  const invalidate = useInvalidate();
+  return useMutation({ mutationFn: (food: FoodItem) => api.saveFood(food), onSuccess: () => invalidate('library') });
+};
+export const useSaveLab = () => {
+  const api = useApi();
+  const invalidate = useInvalidate();
+  return useMutation({ mutationFn: (panel: LabPanel) => api.saveLab(panel), onSuccess: () => invalidate('library') });
+};
+
+/** Whether the signed-in staff member may use a resource. The server enforces it; this only hides dead ends. */
+export const useCan = () => {
+  const me = useMe().data;
+  return (resource: string, action = 'view') => me?.role === 'owner' || me?.role === 'admin' || (me?.permissions?.[resource] ?? []).includes(action);
 };

@@ -49,7 +49,7 @@ export function Screen({ title, eyebrow, subtitle, right, back, scroll = true, r
     ) : (
       <View style={{ height: insets.top }} />
     );
-  const bottom = insets.bottom + (tabBar ? 110 : 32);
+  const bottom = insets.bottom + (tabBar ? 92 : 32);
   if (!scroll)
     return (
       <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -84,7 +84,7 @@ export function SectionHeader({ title, action, onAction }: { title: string; acti
           color={colors.primaryText}
           onPress={onAction}
           accessibilityRole="link"
-          style={{ backgroundColor: colors.primarySoft, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, overflow: 'hidden' }}
+          style={{ backgroundColor: colors.primarySoft, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10, overflow: 'hidden' }}
         >
           {action}
         </Text>

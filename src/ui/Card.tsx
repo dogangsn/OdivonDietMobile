@@ -12,18 +12,13 @@ export interface CardProps extends ViewProps {
 }
 
 export function Card({ padded = true, muted, onPress, style, children, accessibilityLabel, ...rest }: CardProps) {
-  const { colors, isDark } = useAppTheme();
+  const { colors } = useAppTheme();
   const base: ViewStyle = {
     backgroundColor: muted ? colors.cardMuted : colors.card,
     borderRadius: radius.xl,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: padded ? 18 : 0,
-    shadowColor: colors.shadow,
-    shadowOpacity: isDark ? 0 : 0.06,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: isDark ? 0 : 2,
+    padding: padded ? 16 : 0,
   };
   if (onPress)
     return (

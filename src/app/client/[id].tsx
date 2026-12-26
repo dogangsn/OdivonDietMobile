@@ -1,21 +1,23 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Linking, View } from 'react-native';
 import { PortalCard } from '@/features/PortalCard';
-import { useClientOverview } from '@/features/queries';
-import { bmi, bmiLabel, CHANNEL, dayMonth, kg, PROGRAM_LABELS, time } from '@/lib/format';
+import { PlanCard } from '@/features/PlanCard';
+import { useCan, useClientOverview } from '@/features/queries';
+import { adherenceLabel, bmi, bmiLabel, CHANNEL, dayMonth, kg, PROGRAM_LABELS, time } from '@/lib/format';
 import { useAppTheme } from '@/theme/theme';
 import type { IconName } from '@/ui/Icon';
 import {
-  Avatar,
+  Button,
   Card,
   EmptyState,
+  ErrorState,
+  HeroPanel,
   Icon,
   IconButton,
   IconTile,
   ListRow,
-  MacroBar,
   Pill,
-  ProgressBar,
+  ProgressRing,
   ScalePressable,
   Screen,
   SectionHeader,
@@ -28,7 +30,7 @@ function Action({ icon, label, onPress, badge }: { icon: IconName; label: string
   const { colors } = useAppTheme();
   return (
     <ScalePressable onPress={onPress} accessibilityLabel={label} style={{ flex: 1, alignItems: 'center', gap: 8 }}>
-      <View style={{ width: 56, height: 56, borderRadius: 20, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: 52, height: 48, borderRadius: 14, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name={icon} size={24} color={colors.primaryText} />
         {badge ? (
           <View style={{ position: 'absolute', top: -4, right: -4, minWidth: 20, height: 20, borderRadius: 10, backgroundColor: colors.danger, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.bg }}>
@@ -47,15 +49,21 @@ function Action({ icon, label, onPress, badge }: { icon: IconName; label: string
 
 export default function ClientDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { colors } = useAppTheme();
-  const { data, isLoading, refetch, isRefetching } = useClientOverview(id);
+  const can = useCan();
+  const { data, isLoading, isError, error, refetch, isRefetching } = useClientOverview(id);
 
+  if (isError && !data)
+    return (
+      <Screen back>
+        <ErrorState error={error} onRetry={refetch} />
+      </Screen>
+    );
   if (isLoading || !data)
     return (
       <Screen back>
-        <Skeleton height={180} radius={28} />
-        <Skeleton height={80} radius={26} />
-        <Skeleton height={200} radius={26} />
+        <Skeleton height={180} radius={20} />
+        <Skeleton height={80} radius={20} />
+        <Skeleton height={200} radius={20} />
       </Screen>
     );
 
@@ -73,39 +81,39 @@ export default function ClientDetail() {
       onRefresh={refetch}
       right={c.phone ? <IconButton icon="call-outline" label="Ara" onPress={() => Linking.openURL(`tel:${c.phone.replace(/\s/g, '')}`)} /> : null}
     >
-      <Card style={{ alignItems: 'center', gap: 12, paddingVertical: 24 }}>
-        <Avatar name={name} size={76} />
-        <View style={{ alignItems: 'center', gap: 6 }}>
-          <Text variant="title">{name}</Text>
-          <View style={{ flexDirection: 'row', gap: 6 }}>
-            <Pill label={PROGRAM_LABELS[c.program]} tone="primary" />
-            {c.status !== 'active' ? <Pill label={c.status === 'paused' ? 'Duraklatıldı' : 'Arşiv'} /> : null}
+      <HeroPanel ring={250}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text variant="title" color="#FFFFFF" style={{ fontSize: 23, lineHeight: 29 }} accessibilityRole="header">
+              {name}
+            </Text>
+            <Text variant="caption" color="rgba(255,255,255,0.8)">
+              {PROGRAM_LABELS[c.program]}
+              {c.status === 'paused' ? ', duraklatıldı' : c.status === 'archived' ? ', arşivde' : ''}
+            </Text>
           </View>
+          <ProgressRing onNavy value={c.goalProgressPct ?? 0} size={78} />
         </View>
-        <View style={{ flexDirection: 'row', alignSelf: 'stretch', marginTop: 8 }}>
+        <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.14)', paddingTop: 14 }}>
           {[
-            { label: 'Güncel', value: kg(c.currentWeightKg), unit: 'kg', sub: `${diff > 0 ? '+' : ''}${kg(diff)} kg`, subColor: diff <= 0 ? colors.positive : colors.info },
-            { label: 'Hedef', value: kg(c.targetWeightKg), unit: 'kg', sub: `%${c.goalProgressPct ?? 0} tamam`, subColor: colors.textMuted },
-            { label: 'BKİ', value: b.toLocaleString('tr-TR'), unit: '', sub: bl.label, subColor: colors.warning },
-          ].map((s, i) => (
-            <View key={s.label} style={{ flex: 1, alignItems: 'center', gap: 2, borderLeftWidth: i ? 1 : 0, borderLeftColor: colors.border }}>
-              <Text variant="overline" tone="subtle">
+            { label: 'Güncel', value: `${kg(c.currentWeightKg)} kg`, sub: `${diff > 0 ? '+' : ''}${kg(diff)} kg` },
+            { label: 'Hedef', value: `${kg(c.targetWeightKg)} kg`, sub: `başlangıç ${kg(c.startWeightKg)}` },
+            { label: 'BKİ', value: b.toLocaleString('tr-TR'), sub: bl.label },
+          ].map((s) => (
+            <View key={s.label} style={{ flex: 1, gap: 1 }}>
+              <Text variant="caption" color="rgba(255,255,255,0.7)">
                 {s.label}
               </Text>
-              <Text variant="title" style={{ fontSize: 21 }}>
+              <Text variant="heading" color="#FFFFFF" style={{ fontSize: 18 }}>
                 {s.value}
-                {s.unit ? <Text variant="caption" tone="subtle"> {s.unit}</Text> : null}
               </Text>
-              <Text variant="caption" weight="bold" color={s.subColor}>
+              <Text variant="caption" color="rgba(255,255,255,0.8)" style={{ fontSize: 12 }}>
                 {s.sub}
               </Text>
             </View>
           ))}
         </View>
-        <View style={{ alignSelf: 'stretch', marginTop: 4 }}>
-          <ProgressBar value={c.goalProgressPct ?? 0} height={10} />
-        </View>
-      </Card>
+      </HeroPanel>
 
       <View style={{ flexDirection: 'row', paddingVertical: 4 }}>
         <Action icon="scale-outline" label="Ölçüm ekle" onPress={() => router.push(`/measure/${c.id}`)} />
@@ -130,45 +138,25 @@ export default function ClientDetail() {
         <TrendChart points={points} target={c.targetWeightKg} />
       </Card>
 
-      {data.activePlan ? (
+      {can('dietClinical') ? (
         <>
-          <SectionHeader title="Aktif plan" />
-          <Card style={{ gap: 16 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <IconTile name="restaurant-outline" tone="warning" />
-              <View style={{ flex: 1 }}>
-                <Text variant="heading" numberOfLines={1}>
-                  {data.activePlan.title}
-                </Text>
-                <Text variant="caption" tone="muted">
-                  {dayMonth(data.activePlan.startDate)} – {dayMonth(data.activePlan.endDate)}
-                </Text>
-              </View>
-              <View style={{ alignItems: 'flex-end' }}>
-                <Text variant="title" style={{ fontSize: 20 }}>
-                  {data.activePlan.kcal.toLocaleString('tr-TR')}
-                </Text>
-                <Text variant="caption" tone="subtle">
-                  kcal/gün
-                </Text>
-              </View>
-            </View>
-            <MacroBar protein={data.activePlan.proteinPct} carb={data.activePlan.carbPct} fat={data.activePlan.fatPct} />
-            <View style={{ gap: 8 }}>
-              {data.activePlan.meals.map((m, i) => (
-                <View key={`${m.time}-${i}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.cardMuted, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 11 }}>
-                  <Text variant="caption" tone="muted" weight="semibold" style={{ width: 42 }}>
-                    {m.time}
-                  </Text>
-                  <Text variant="bodyStrong" style={{ flex: 1 }}>
-                    {m.name}
-                  </Text>
-                  <Text variant="caption" tone="subtle">
-                    {m.kcal} kcal
-                  </Text>
-                </View>
-              ))}
-            </View>
+          <SectionHeader
+            title="Beslenme planı"
+            action={data.activePlan ? 'Düzenle' : undefined}
+            onAction={() => router.push({ pathname: '/plan/edit', params: { id: data.activePlan!.id } })}
+          />
+          {data.activePlan ? (
+            <PlanCard plan={data.activePlan} />
+          ) : (
+            <Card style={{ gap: 12 }}>
+              <Text tone="muted">Aktif plan yok. Hazır şablondan başlayıp besinleri düzenleyebilirsiniz.</Text>
+              <Button label="Plan hazırla" icon="restaurant-outline" onPress={() => router.push({ pathname: '/plan/edit', params: { clientId: c.id } })} />
+            </Card>
+          )}
+          <Card style={{ paddingVertical: 4 }}>
+            <ListRow divider leading={<IconTile name="camera-outline" size={38} />} title="Öğün günlüğü" subtitle="Gönderdiği öğünler ve değerlendirmeniz" onPress={() => router.push({ pathname: '/meal-logs', params: { clientId: c.id } })} />
+            <ListRow divider leading={<IconTile name="flask-outline" size={38} />} title="Tahliller" subtitle="Kan değerleri, HOMA-IR, TG/HDL" onPress={() => router.push(`/lab/${c.id}`)} />
+            <ListRow leading={<IconTile name="document-text-outline" size={38} />} title="Tüm planlar" subtitle="Taslak ve önceki planlar" onPress={() => router.push({ pathname: '/plan', params: { clientId: c.id } })} />
           </Card>
         </>
       ) : null}
@@ -191,7 +179,7 @@ export default function ClientDetail() {
             leading={<IconTile name={CHANNEL[k.channel].icon} tone={k.status === 'cancelled' ? 'neutral' : CHANNEL[k.channel].tone} size={38} />}
             title={`${dayMonth(k.at)} · ${time(k.at)}`}
             subtitle={k.notes || CHANNEL[k.channel].label}
-            trailing={k.status === 'done' ? <Pill label={k.adherence != null ? `Uyum %${k.adherence}` : 'Yapıldı'} tone="positive" /> : k.status === 'cancelled' ? <Pill label="İptal" /> : null}
+            trailing={k.status === 'done' ? <Pill label={k.adherence != null ? `Uyum ${adherenceLabel(k.adherence)}` : 'Yapıldı'} tone="positive" /> : k.status === 'cancelled' ? <Pill label="İptal" /> : null}
           />
         ))}
         {!data.nextConsultation && !data.recentConsultations.length ? <EmptyState icon="calendar-outline" title="Görüşme kaydı yok" /> : null}
